@@ -14,11 +14,11 @@ Sistema web de gestión, planificación y automatización del informe para la **
 | Módulo | Contenido |
 |---|---|
 | Panel | Indicadores calculados desde los datos: avance %, tareas por estado y rol, controles implementados, pruebas aprobadas/fallidas, riesgos residuales y evidencias |
-| Planificación | Hitos, tareas (responsable, rol, fechas, dependencia, estado) y cronograma |
+| Planificación | Hitos, tareas (responsable, rol, fechas, dependencia, estado y captura de cumplimiento) y cronograma |
 | Problemática y requerimientos | Contexto, actores, procesos, necesidades, características clave, RF/RNF, dependencias y limitaciones |
 | Análisis cloud | Comparación AWS vs. Azure (servicio, seguridad, disponibilidad, costo con fuente, beneficios, limitaciones, riesgos) y selección justificada |
 | Controles NIST | Controles NIST SP 800-53 Rev. 5, componentes con control de acceso e integración por capas |
-| Implementación y bitácora | Topología, Security Groups, disponibilidad y bitácora por fecha con responsable y captura |
+| Implementación y bitácora | Sincronización con AWS, topología, Security Groups, usuarios/grupos/privilegios, firewall UFW, configuración SSH, reglas auditd, verificación automática del endurecimiento, disponibilidad y bitácora con capturas |
 | Validación y cierre | Pruebas P1–P8, hallazgos, análisis CIA, riesgos residuales, Gobierno TI y mejoras |
 | Documento | Datos del proyecto, botón **Generar PDF**, exportar/importar JSON |
 
@@ -53,6 +53,17 @@ La carpeta [`app-caso/`](app-caso) contiene la aplicación desplegada en la inst
 - `bd_setup.sql`: base `ti3062_13` con las tablas relacionadas `usuarios` y `registros_acceso`, y el usuario `app_13` (solo `SELECT, INSERT`, solo desde la IP de web-13). La contraseña del repositorio es un marcador: la real **no** se publica.
 - `index.php`: formulario que inserta registros y vista que los lista desde la base de datos. Las credenciales se leen desde `/etc/ti3062/app.ini` (fuera del código).
 
+## Sincronización con AWS
+
+El sistema lee el estado real de web-13 y bd-13 (UFW, grupos, usuarios, sudoers, SSH, MFA, auditd, LUKS y cron):
+
+1. `app-caso/recolector/recolectar-13.py` (cron cada hora, en ambas instancias) guarda una instantánea en `ti3062_13.estado_seguridad` (bd-13).
+2. `app-caso/api/estado.php` (web-13) entrega la última instantánea por HTTPS, con token y usuario de BD de solo lectura.
+3. `functions/api/sync.ts` (Cloudflare Pages Function) valida la clave de sincronización y consulta la API sin exponer el token.
+4. El botón **Sincronizar desde AWS** llena los módulos; el PDF los incluye en la sección 5.3.
+
+Instalación paso a paso: [`app-caso/SINCRONIZACION.md`](app-caso/SINCRONIZACION.md).
+
 ## Tecnologías
 
-React + TypeScript + Vite · jsPDF + jspdf-autotable · idb-keyval (IndexedDB)
+React + TypeScript + Vite · jsPDF + jspdf-autotable · idb-keyval (IndexedDB) · Cloudflare Pages Functions · PHP + MariaDB · Python 3
