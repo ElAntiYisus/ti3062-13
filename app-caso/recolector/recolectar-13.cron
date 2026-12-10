@@ -1,0 +1,4 @@
+# /etc/cron.d/recolectar-13 — estado de seguridad cada hora (TI3062-13)
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+17 * * * * root /usr/local/sbin/recolectar-13.py >> /var/log/recolectar-13.log 2>&1
