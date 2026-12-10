@@ -19,7 +19,9 @@ export function indicadores(p: Proyecto) {
   const aprobadas = p.pruebas.filter((x) => x.estado === 'Aprobada').length
   const fallidas = p.pruebas.filter((x) => x.estado === 'Fallida').length
   const pendientes = p.pruebas.filter((x) => x.estado !== 'Aprobada' && x.estado !== 'Fallida').length
-  const evidencias = p.bitacora.filter((b) => b.imagen).length + p.pruebas.filter((x) => x.imagen).length
+  const evidencias = p.bitacora.filter((b) => b.imagen).length + p.pruebas.filter((x) => x.imagen).length + p.tareas.filter((t) => t.imagen).length
+  const completadasSinEvidencia = p.tareas.filter((t) => t.estado === 'Completada' && !t.imagen).length
+  const verifCumple = p.verificaciones.filter((v) => v.estado === 'Cumple').length
 
   return {
     avance,
@@ -39,6 +41,10 @@ export function indicadores(p: Proyecto) {
     rnf: p.requerimientos.filter((r) => r.tipo === 'No funcional').length,
     hallazgos: p.hallazgos.length,
     evidencias,
+    completadasSinEvidencia,
+    verifCumple,
+    totalVerif: p.verificaciones.length,
+    ultimaSync: p.sync?.fecha ?? '',
     registrosBitacora: p.bitacora.length,
   }
 }

@@ -19,6 +19,7 @@ export function normalizar(data: unknown): Proyecto {
   p.problematica ??= {}
   p.seleccion ??= {}
   p.disponibilidad ??= {}
+  p.sync ??= {}
   p.version ??= 1
   return p
 }

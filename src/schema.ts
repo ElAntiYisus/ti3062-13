@@ -6,6 +6,8 @@ export const ESTADOS_CONTROL = ['Implementado', 'En progreso', 'Pendiente']
 export const ESTADOS_PRUEBA = ['Aprobada', 'Fallida', 'Pendiente']
 export const CAPAS = ['Identidad', 'Red', 'Aplicación', 'Proveedor']
 export const NIVELES = ['Bajo', 'Medio', 'Alto', 'Crítico']
+export const INSTANCIAS = ['web-13', 'bd-13']
+export const CUMPLE = ['Cumple', 'No cumple']
 
 export const listSchemas: Record<ListKey, { titulo: string; fields: Field[] }> = {
   hitos: {
@@ -30,6 +32,8 @@ export const listSchemas: Record<ListKey, { titulo: string; fields: Field[] }> =
       { key: 'termino', label: 'Término', type: 'date' },
       { key: 'dependencia', label: 'Dependencia' },
       { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS_TAREA },
+      { key: 'evidencia', label: 'Evidencia de cumplimiento (qué muestra la captura)', type: 'textarea', wide: true },
+      { key: 'imagen', label: 'Captura de la tarea completada', type: 'image', wide: true },
     ],
   },
   caracteristicas: {
@@ -107,6 +111,61 @@ export const listSchemas: Record<ListKey, { titulo: string; fields: Field[] }> =
       { key: 'origen', label: 'Origen', wide: true },
       { key: 'justificacion', label: 'Justificación', type: 'textarea', wide: true },
       { key: 'control', label: 'Control NIST' },
+    ],
+  },
+  identidades: {
+    titulo: 'Usuarios, grupos y privilegios',
+    fields: [
+      { key: 'usuario', label: 'Usuario' },
+      { key: 'grupo', label: 'Grupo' },
+      { key: 'rol', label: 'Rol', type: 'select', options: ROLES },
+      { key: 'instancia', label: 'Instancia(s)', type: 'select', options: ['web-13 y bd-13', 'web-13', 'bd-13'] },
+      { key: 'directorio', label: 'Directorio de área y permisos', wide: true },
+      { key: 'sudo', label: 'Privilegios sudo (/etc/sudoers.d/13-roles)', type: 'textarea', wide: true },
+      { key: 'autenticacion', label: 'Autenticación SSH', wide: true },
+      { key: 'control', label: 'Control NIST' },
+      { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS_CONTROL },
+    ],
+  },
+  firewall: {
+    titulo: 'Reglas del firewall UFW',
+    fields: [
+      { key: 'instancia', label: 'Instancia', type: 'select', options: INSTANCIAS },
+      { key: 'n', label: 'N.°' },
+      { key: 'destino', label: 'Puerto / destino' },
+      { key: 'accion', label: 'Acción' },
+      { key: 'origen', label: 'Origen' },
+      { key: 'justificacion', label: 'Justificación (coherencia con el Security Group)', type: 'textarea', wide: true },
+      { key: 'control', label: 'Control NIST' },
+    ],
+  },
+  configSsh: {
+    titulo: 'Configuración SSH efectiva (sshd -T)',
+    fields: [
+      { key: 'instancia', label: 'Instancia', type: 'select', options: INSTANCIAS },
+      { key: 'parametro', label: 'Parámetro' },
+      { key: 'valor', label: 'Valor' },
+      { key: 'esperado', label: 'Esperado' },
+      { key: 'estado', label: 'Estado', type: 'select', options: CUMPLE },
+    ],
+  },
+  reglasAuditd: {
+    titulo: 'Reglas de auditoría (auditctl -l)',
+    fields: [
+      { key: 'instancia', label: 'Instancia', type: 'select', options: INSTANCIAS },
+      { key: 'clave', label: 'Clave (-k)' },
+      { key: 'regla', label: 'Regla', wide: true },
+    ],
+  },
+  verificaciones: {
+    titulo: 'Verificación automática del endurecimiento',
+    fields: [
+      { key: 'instancia', label: 'Instancia', type: 'select', options: INSTANCIAS },
+      { key: 'verificacion', label: 'Verificación', wide: true },
+      { key: 'valor', label: 'Valor leído en la instancia', wide: true },
+      { key: 'esperado', label: 'Esperado' },
+      { key: 'control', label: 'Control NIST' },
+      { key: 'estado', label: 'Estado', type: 'select', options: CUMPLE },
     ],
   },
   bitacora: {

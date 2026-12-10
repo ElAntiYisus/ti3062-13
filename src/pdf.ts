@@ -205,6 +205,15 @@ export function generarPDF(p: Proyecto) {
     doc.setFontSize(7).setTextColor(...GRIS).text('Verde: completada · Naranjo: en progreso · Rojo: pendiente · Gris: bloqueada', M, y)
     y += 6
   }
+  // Evidencias de tareas
+  const tImg = p.tareas.filter((t) => t.imagen)
+  const sinEvid = p.tareas.filter((t) => t.estado === 'Completada' && !t.imagen)
+  if (tImg.length || sinEvid.length) {
+    h2('1.4 Evidencias de tareas')
+    if (sinEvid.length) parrafo(sinEvid.map((t) => `${t.id} ${t.nombre}`).join('; '), { negrita: 'Tareas completadas sin captura adjunta' })
+    for (const t of tImg)
+      evidencia(t.imagen, `${t.id} - ${t.nombre}`, t.evidencia || '', `Tarea ${t.id} · Hito ${t.hito || '-'} · ${t.rol || '-'} · ${t.estado || '-'} · ${t.inicio || ''} a ${t.termino || ''}`)
+  }
 
   // ===== 2. Problemática =====
   h1('2. Problemática, requerimientos, dependencias y limitaciones')
@@ -283,6 +292,48 @@ export function generarPDF(p: Proyecto) {
   h2('5.2 Security Groups')
   tabla(['Grupo', 'Puerto', 'Protocolo', 'Origen', 'Justificación', 'Control'], col(p.securityGroups, 'grupo', 'puerto', 'protocolo', 'origen', 'justificacion', 'control'))
   h2('5.3 Endurecimiento de sistemas operativos')
+  parrafo('Cada rol tiene un usuario y un grupo propios en ambas instancias, con privilegios sudo limitados a sus funciones (mínimo privilegio).', { negrita: 'Usuarios, grupos y privilegios' })
+  if (p.identidades.length)
+    tabla(
+      ['Usuario / grupo', 'Directorio de área', 'Privilegios sudo', 'Autenticación', 'Control', 'Estado'],
+      p.identidades.map((r) => [
+        `${r.usuario || '-'}\n${r.grupo || '-'}\n${r.rol || ''} · ${r.instancia || ''}`,
+        r.directorio,
+        r.sudo,
+        r.autenticacion,
+        r.control,
+        r.estado,
+      ]),
+      { 0: { cellWidth: 32, fontStyle: 'bold' }, 4: { cellWidth: 18 }, 5: { cellWidth: 24 } },
+    )
+  if (p.sync?.fecha)
+    parrafo(
+      `Las tablas de esta sección se obtuvieron automáticamente de las instancias: el recolector recolectar-13.py lee el sistema operativo y guarda cada instantánea en ti3062_13.estado_seguridad (bd-13); el sistema la consulta mediante la API de solo lectura de web-13. Última sincronización: ${new Date(p.sync.fecha).toLocaleString('es-CL')} (hora de Chile); instantáneas: ${p.sync.instancias || '-'}.`,
+      { negrita: 'Origen de los datos' },
+    )
+  if (p.firewall.length) {
+    parrafo('Reglas activas de UFW en cada instancia (ufw status numbered), coherentes con los Security Groups.', { negrita: 'Firewall del sistema operativo (UFW)' })
+    tabla(['Instancia', 'N.°', 'Puerto / destino', 'Acción', 'Origen', 'Justificación', 'Control'], col(p.firewall, 'instancia', 'n', 'destino', 'accion', 'origen', 'justificacion', 'control'), {
+      0: { cellWidth: 17 },
+      1: { cellWidth: 9 },
+    })
+  }
+  if (p.configSsh.length) {
+    parrafo('Valores efectivos de OpenSSH leídos con sshd -T.', { negrita: 'Configuración SSH' })
+    tabla(['Instancia', 'Parámetro', 'Valor', 'Esperado', 'Estado'], col(p.configSsh, 'instancia', 'parametro', 'valor', 'esperado', 'estado'))
+  }
+  if (p.reglasAuditd.length) {
+    parrafo('Reglas cargadas en auditd (auditctl -l).', { negrita: 'Auditoría (auditd)' })
+    tabla(['Instancia', 'Clave', 'Regla'], col(p.reglasAuditd, 'instancia', 'clave', 'regla'), { 0: { cellWidth: 17 }, 1: { cellWidth: 22 } })
+  }
+  if (p.verificaciones.length) {
+    const ok = p.verificaciones.filter((v) => v.estado === 'Cumple').length
+    parrafo(`${ok} de ${p.verificaciones.length} verificaciones cumplen el valor esperado.`, { negrita: 'Verificación automática del endurecimiento' })
+    tabla(['Instancia', 'Verificación', 'Valor leído', 'Esperado', 'Control', 'Estado'], col(p.verificaciones, 'instancia', 'verificacion', 'valor', 'esperado', 'control', 'estado'), {
+      0: { cellWidth: 17 },
+    })
+  }
+  parrafo('Comandos y archivos aplicados en el endurecimiento, tomados de la bitácora.', { negrita: 'Registro de endurecimiento' })
   tabla(
     ['Fecha', 'Configuración', 'Comando / archivo', 'Justificación', 'Ref.'],
     col(p.bitacora.filter((b) => b.categoria === 'Endurecimiento' || b.categoria === 'Auditoría'), 'fecha', 'configuracion', 'comando', 'justificacion', 'referencia'),

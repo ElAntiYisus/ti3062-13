@@ -14,6 +14,13 @@ export interface Proyecto {
   controles: Row[]
   infraestructura: Row[]
   securityGroups: Row[]
+  identidades: Row[]
+  firewall: Row[]
+  configSsh: Row[]
+  reglasAuditd: Row[]
+  verificaciones: Row[]
+  /** Última sincronización con AWS (fecha, origen, instancias, resumen). */
+  sync: Record<string, string>
   disponibilidad: Record<string, string>
   bitacora: Row[]
   pruebas: Row[]

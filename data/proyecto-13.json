@@ -660,6 +660,48 @@
       "control": "AC-17, AC-4"
     }
   ],
+  "identidades": [
+    {
+      "_id": "i001",
+      "usuario": "admin_13",
+      "grupo": "administracion_13",
+      "rol": "Administración",
+      "instancia": "web-13 y bd-13",
+      "directorio": "/srv/areas/administracion_13 (2770, root:administracion_13)",
+      "sudo": "ALL (administración completa del sistema)",
+      "autenticacion": "Llave ED25519 propia + TOTP (MFA); sin contraseña ni root por SSH",
+      "control": "AC-2, AC-6, IA-2(1)",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "i002",
+      "usuario": "dev_13",
+      "grupo": "desarrollo_13",
+      "rol": "Desarrollo",
+      "instancia": "web-13 y bd-13",
+      "directorio": "/srv/areas/desarrollo_13 (2770, root:desarrollo_13)",
+      "sudo": "/usr/bin/systemctl {status,restart,reload} apache2, /usr/bin/systemctl {status,restart} mariadb",
+      "autenticacion": "Llave ED25519 propia; sin contraseña por SSH",
+      "control": "AC-2, AC-6",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "i003",
+      "usuario": "audit_13",
+      "grupo": "auditoria_13",
+      "rol": "Auditoría",
+      "instancia": "web-13 y bd-13",
+      "directorio": "/srv/areas/auditoria_13 (2770, root:auditoria_13)",
+      "sudo": "/usr/sbin/ausearch, /usr/sbin/aureport, /usr/bin/journalctl, /usr/bin/last",
+      "autenticacion": "Llave ED25519 propia; sin contraseña por SSH",
+      "control": "AC-2, AC-6, AU-12",
+      "estado": "Pendiente"
+    }
+  ],
+  "firewall": [],
+  "configSsh": [],
+  "reglasAuditd": [],
+  "verificaciones": [],
   "disponibilidad": {
     "zona": "us-east-1a",
     "justificacionZona": "Ambas instancias se ubican en la misma zona para minimizar la latencia entre la aplicación y la base de datos, y por las restricciones del entorno AWS Academy. Se reconoce como riesgo residual que la zona sea un punto único de falla.",
@@ -1143,5 +1185,6 @@
       "impacto": "Detecta y bloquea intentos de fuerza bruta o ataques web.",
       "prioridad": "Baja"
     }
-  ]
+  ],
+  "sync": {}
 }

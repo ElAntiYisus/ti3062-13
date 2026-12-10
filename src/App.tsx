@@ -6,13 +6,14 @@ import { ListEditor, ObjForm, type Ctx } from './components'
 import { generarPDF } from './pdf'
 import { CAPAS } from './schema'
 import { MENU, Sidebar, type Destino, type Tab } from './menu'
+import { aplicarSync, fechaCL, pedirSync } from './sync'
 
 /** Tono semántico de la paleta según el valor mostrado. */
 export function tono(v: string): 'ok' | 'warn' | 'bad' | 'base' {
   const x = v.toLowerCase()
-  if (['completada', 'aprobada', 'aprobadas', 'implementado', 'bajo'].includes(x)) return 'ok'
+  if (['completada', 'aprobada', 'aprobadas', 'implementado', 'bajo', 'cumple'].includes(x)) return 'ok'
   if (['en progreso', 'pendiente', 'pendientes', 'medio'].includes(x)) return 'warn'
-  if (['fallida', 'fallidas', 'bloqueada', 'alto', 'crítico'].includes(x)) return 'bad'
+  if (['fallida', 'fallidas', 'bloqueada', 'alto', 'crítico', 'no cumple'].includes(x)) return 'bad'
   return 'base'
 }
 
@@ -90,8 +91,14 @@ export default function App() {
         {tab === 'nist' && <Nist ctx={ctx} />}
         {tab === 'impl' && (
           <>
+            <SyncAws ctx={ctx} />
             <ListEditor ctx={ctx} k="infraestructura" />
             <ListEditor ctx={ctx} k="securityGroups" />
+            <ListEditor ctx={ctx} k="identidades" minimo="Se llena al sincronizar desde AWS (usuarios de los grupos _13, directorios, sudoers y métodos SSH). También puedes editarlo a mano." />
+            <ListEditor ctx={ctx} k="firewall" minimo="Se llena al sincronizar desde AWS (ufw status numbered). Completa la justificación para mostrar la coherencia con los Security Groups." />
+            <ListEditor ctx={ctx} k="configSsh" />
+            <ListEditor ctx={ctx} k="reglasAuditd" />
+            <ListEditor ctx={ctx} k="verificaciones" minimo="Calculada en cada sincronización a partir del estado real de web-13 y bd-13." />
             <ObjForm ctx={ctx} k="disponibilidad" />
             <ListEditor ctx={ctx} k="bitacora" minimo="Cada configuración con fecha, responsable, comando, justificación y captura. No incluir llaves privadas, secretos MFA ni códigos QR." />
           </>
@@ -156,7 +163,13 @@ function Panel({ ctx, ir }: { ctx: Ctx; ir: (t: Tab) => void }) {
         <Kpi t={i.fallidas ? 'bad' : i.pendientes ? 'warn' : 'ok'} v={`${i.aprobadas}/${i.totalPruebas}`} l="Pruebas aprobadas" sub={`${i.fallidas} fallidas · ${i.pendientes} pendientes`} />
         <Kpi t={altos ? 'bad' : i.riesgos ? 'warn' : 'ok'} v={i.riesgos} l="Riesgos residuales" sub={`${altos} de nivel alto o crítico`} />
         <Kpi v={`${i.rf} / ${i.rnf}`} l="RF / RNF" />
-        <Kpi v={i.evidencias} l="Evidencias adjuntas" sub={`${i.registrosBitacora} registros en bitácora`} />
+        <Kpi t={i.completadasSinEvidencia ? 'warn' : 'ok'} v={i.evidencias} l="Evidencias adjuntas" sub={`${i.completadasSinEvidencia} tareas completadas sin captura`} />
+        <Kpi
+          t={!i.totalVerif ? 'base' : i.verifCumple === i.totalVerif ? 'ok' : i.verifCumple / i.totalVerif >= 0.5 ? 'warn' : 'bad'}
+          v={i.totalVerif ? `${i.verifCumple}/${i.totalVerif}` : '—'}
+          l="Endurecimiento verificado"
+          sub={i.ultimaSync ? `Sync AWS: ${fechaCL(i.ultimaSync)}` : 'Sin sincronizar con AWS'}
+        />
       </section>
       <div className="progress">
         <div className={nivel(i.avance)} style={{ width: `${i.avance}%` }} />
@@ -392,5 +405,70 @@ function Documento({ ctx }: { ctx: Ctx }) {
         {msg && <p className="msg">{msg}</p>}
       </section>
     </>
+  )
+}
+
+function SyncAws({ ctx }: { ctx: Ctx }) {
+  const [clave, setClave] = useState(() => {
+    try {
+      return sessionStorage.getItem('ti3062-13:sync') ?? ''
+    } catch {
+      return ''
+    }
+  })
+  const [estado, setEstado] = useState<{ tipo: 'ok' | 'error' | 'cargando'; texto: string } | null>(null)
+  const s = ctx.p.sync
+
+  const sincronizar = async () => {
+    setEstado({ tipo: 'cargando', texto: 'Consultando web-13 y bd-13…' })
+    try {
+      const datos = await pedirSync(clave)
+      try {
+        sessionStorage.setItem('ti3062-13:sync', clave)
+      } catch {
+        /* sin sessionStorage */
+      }
+      let resumen = ''
+      ctx.setP((p) => {
+        const r = aplicarSync(p, datos)
+        resumen = r.resumen
+        return r.p
+      })
+      setEstado({ tipo: 'ok', texto: `Sincronizado: ${resumen || 'datos actualizados'}. Exporta el JSON para dejarlo en el repositorio.` })
+    } catch (e) {
+      setEstado({ tipo: 'error', texto: (e as Error).message })
+    }
+  }
+
+  return (
+    <section className="card sync" id="sync">
+      <div className="card-head">
+        <h3>Sincronizar desde AWS</h3>
+        {s.fecha && <span className="badge cumple">Última: {fechaCL(s.fecha)}</span>}
+      </div>
+      <p className="muted">
+        Lee el último estado guardado por el recolector en <code>ti3062_13.estado_seguridad</code> (UFW, grupos, usuarios, sudoers, SSH, MFA, auditd, LUKS y cron) a través de la API de
+        solo lectura de web-13, y actualiza los módulos y el PDF. Lo sincronizado queda guardado aunque el laboratorio se apague.
+      </p>
+      <div className="row-actions">
+        <input
+          type="password"
+          className="search"
+          placeholder="Clave de sincronización"
+          value={clave}
+          onChange={(e) => setClave(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && clave && sincronizar()}
+        />
+        <button className="btn" disabled={!clave || estado?.tipo === 'cargando'} onClick={sincronizar}>
+          {estado?.tipo === 'cargando' ? 'Sincronizando…' : 'Sincronizar'}
+        </button>
+      </div>
+      {estado && <p className={'msg ' + estado.tipo}>{estado.texto}</p>}
+      {s.instancias && (
+        <p className="muted">
+          Instancias: {s.instancias} · {s.resumen}
+        </p>
+      )}
+    </section>
   )
 }

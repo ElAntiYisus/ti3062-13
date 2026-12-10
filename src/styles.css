@@ -91,6 +91,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #22c55e44; border
 .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--negro-3); color: var(--muted); border: 1px solid var(--borde); white-space: nowrap; }
 .badge.completada, .badge.aprobada, .badge.implementado { background: #22c55e1f; color: var(--verde); border-color: #22c55e55; }
 .badge.en-progreso, .badge.pendiente { background: #facc151f; color: var(--amarillo); border-color: #facc1555; }
+.badge.cumple { background: #22c55e1f; color: var(--verde); border-color: #22c55e55; }
+.badge.no-cumple { background: #ef44441f; color: var(--rojo); border-color: #ef444455; }
 .badge.fallida, .badge.bloqueada { background: #ef44441f; color: var(--rojo); border-color: #ef444455; }
 .badge.evid { background: var(--verde-oscuro); border-color: var(--verde-oscuro-2); }
 .img-field img { max-width: 100%; max-height: 320px; border: 1px solid var(--borde); border-radius: 6px; display: block; margin-bottom: 8px; }
@@ -136,3 +138,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #22c55e44; border
 .chip { font-size: 12px; background: var(--negro-3); border: 1px solid var(--borde); border-radius: 6px; padding: 5px 8px; margin-bottom: 6px; }
 .chip b { color: var(--amarillo); }
 code { background: var(--negro-3); color: var(--amarillo); padding: 1px 5px; border-radius: 4px; }
+
+/* Sincronización con AWS */
+.card.sync { border-color: var(--verde-oscuro-2); background: linear-gradient(135deg, var(--negro-2), #0f3d2e55); }
+.card.sync .search { width: 240px; }
+.msg.ok { color: var(--verde); } .msg.error { color: var(--rojo); } .msg.cargando { color: var(--amarillo); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }

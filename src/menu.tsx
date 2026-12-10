@@ -47,8 +47,14 @@ export const MENU: { categoria: string; items: Item[] }[] = [
   {
     categoria: 'Implementación',
     items: [
+      { tab: 'impl', ancla: 'sync', label: 'Sincronizar desde AWS' },
       { tab: 'impl', ancla: 'infraestructura', label: 'Topología y direccionamiento', lista: 'infraestructura' },
       { tab: 'impl', ancla: 'securityGroups', label: 'Security Groups', lista: 'securityGroups' },
+      { tab: 'impl', ancla: 'identidades', label: 'Usuarios y grupos', lista: 'identidades' },
+      { tab: 'impl', ancla: 'firewall', label: 'Firewall UFW', lista: 'firewall' },
+      { tab: 'impl', ancla: 'configSsh', label: 'Configuración SSH', lista: 'configSsh' },
+      { tab: 'impl', ancla: 'reglasAuditd', label: 'Reglas auditd', lista: 'reglasAuditd' },
+      { tab: 'impl', ancla: 'verificaciones', label: 'Verificación automática', lista: 'verificaciones' },
       { tab: 'impl', ancla: 'disponibilidad', label: 'Disponibilidad y respaldo' },
       { tab: 'impl', ancla: 'bitacora', label: 'Bitácora', lista: 'bitacora' },
     ],
