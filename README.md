@@ -3,8 +3,9 @@
 Sistema web de gestión, planificación y automatización del informe para la **Evaluación 4 – Proyecto Integrador de Seguridad en Infraestructura Cloud y Redes** (TI3062, INACAP La Serena). Reemplaza al informe tradicional: el documento técnico en PDF se genera a partir de los datos registrados en el sistema.
 
 - **Autor:** Patrick Santibáñez Meza · N.° de lista 13
-- **Docente:** Daniel Ruz Moreno
-- **URL publicada:** https://ti3062-13.pages.dev
+- **Docente:** Rodrigo Alejandro Ledezma Jaime
+- **Sección:** TI3062/D-IEI-N6-P2-C3/D
+- **URL publicada:** https://ti3062-13-2ig.pages.dev
 - **Repositorio:** https://github.com/ElAntiYisus/ti3062-13
 - **Caso implementado en AWS:** Control de acceso a laboratorio (VPC-13, web-13, bd-13)
 
@@ -43,7 +44,7 @@ npm run build      # genera /dist para publicar
 - Build command: `npm run build`
 - Build output directory: `dist`
 - Variable de entorno: `NODE_VERSION = 22`
-- Nombre del proyecto: `ti3062-13` → `https://ti3062-13.pages.dev`
+- Nombre del proyecto: `ti3062-13` → `https://ti3062-13-2ig.pages.dev`
 
 ## Aplicación del caso
 
