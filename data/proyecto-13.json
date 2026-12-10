@@ -1,0 +1,1147 @@
+{
+  "version": 1,
+  "meta": {
+    "titulo": "Proyecto Integrador de Seguridad en Infraestructura Cloud y Redes",
+    "caso": "Control de acceso a laboratorio",
+    "estudiante": "Patrick Santibáñez Meza",
+    "numeroLista": "13",
+    "asignatura": "TI3062 Gestión de seguridad de la información",
+    "seccion": "",
+    "docente": "Daniel Ruz Moreno",
+    "sede": "INACAP La Serena",
+    "urlSistema": "https://ti3062-13.pages.dev",
+    "urlRepo": "https://github.com/ElAntiYisus/ti3062-13",
+    "urlApp": "https://184.194.130.170 (IP elástica de web-13)"
+  },
+  "hitos": [
+    {
+      "_id": "s001",
+      "id": "H1",
+      "nombre": "Diseño y planificación",
+      "inicio": "2026-12-01",
+      "termino": "2026-12-10",
+      "entregable": "Problemática, requerimientos, comparación cloud y controles NIST registrados"
+    },
+    {
+      "_id": "s002",
+      "id": "H2",
+      "nombre": "Implementación de infraestructura y endurecimiento",
+      "inicio": "2026-12-01",
+      "termino": "2026-12-12",
+      "entregable": "VPC-13, instancias web-13 y bd-13, aplicación operativa y SO endurecido"
+    },
+    {
+      "_id": "s003",
+      "id": "H3",
+      "nombre": "Validación, sistema de gestión y cierre",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-14",
+      "entregable": "Pruebas P1-P8, evaluación CIA, riesgos, mejoras y PDF generado"
+    }
+  ],
+  "tareas": [
+    {
+      "_id": "s004",
+      "id": "T01",
+      "nombre": "Levantar problemática, actores y requerimientos",
+      "hito": "H1",
+      "rol": "Desarrollo",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-01",
+      "termino": "2026-12-02",
+      "dependencia": "-",
+      "estado": "Completada"
+    },
+    {
+      "_id": "s005",
+      "id": "T02",
+      "nombre": "Comparar alternativas cloud y costos",
+      "hito": "H1",
+      "rol": "Administración",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-02",
+      "termino": "2026-12-10",
+      "dependencia": "T01",
+      "estado": "En progreso"
+    },
+    {
+      "_id": "s006",
+      "id": "T03",
+      "nombre": "Seleccionar controles NIST SP 800-53",
+      "hito": "H1",
+      "rol": "Auditoría",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-02",
+      "termino": "2026-12-10",
+      "dependencia": "T01",
+      "estado": "En progreso"
+    },
+    {
+      "_id": "s007",
+      "id": "T04",
+      "nombre": "Crear VPC, subredes, IGW y tablas de rutas",
+      "hito": "H2",
+      "rol": "Administración",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-01",
+      "termino": "2026-12-01",
+      "dependencia": "T01",
+      "estado": "Completada"
+    },
+    {
+      "_id": "s008",
+      "id": "T05",
+      "nombre": "Configurar Security Groups con mínimo privilegio",
+      "hito": "H2",
+      "rol": "Administración",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-01",
+      "termino": "2026-12-01",
+      "dependencia": "T04",
+      "estado": "Completada"
+    },
+    {
+      "_id": "s009",
+      "id": "T06",
+      "nombre": "Lanzar instancias web-13 y bd-13",
+      "hito": "H2",
+      "rol": "Administración",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-09",
+      "dependencia": "T05",
+      "estado": "Completada"
+    },
+    {
+      "_id": "s010",
+      "id": "T07",
+      "nombre": "Instalar paquetes en bd-13 mediante NAT temporal",
+      "hito": "H2",
+      "rol": "Administración",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-09",
+      "dependencia": "T06",
+      "estado": "Completada"
+    },
+    {
+      "_id": "s011",
+      "id": "T08",
+      "nombre": "Crear BD ti3062_13 y usuario de aplicación app_13",
+      "hito": "H2",
+      "rol": "Desarrollo",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-09",
+      "dependencia": "T07",
+      "estado": "Completada"
+    },
+    {
+      "_id": "s012",
+      "id": "T09",
+      "nombre": "Desplegar aplicación de control de acceso en web-13",
+      "hito": "H2",
+      "rol": "Desarrollo",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-09",
+      "dependencia": "T08",
+      "estado": "Completada"
+    },
+    {
+      "_id": "s013",
+      "id": "T10",
+      "nombre": "Endurecer SO: grupos, usuarios, sudoers y SSH",
+      "hito": "H2",
+      "rol": "Administración",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-10",
+      "termino": "2026-12-11",
+      "dependencia": "T06",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "s014",
+      "id": "T11",
+      "nombre": "Configurar MFA TOTP para administración",
+      "hito": "H2",
+      "rol": "Administración",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-11",
+      "termino": "2026-12-11",
+      "dependencia": "T10",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "s015",
+      "id": "T12",
+      "nombre": "Cifrado LUKS, respaldo cron y restauración",
+      "hito": "H2",
+      "rol": "Administración",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-11",
+      "termino": "2026-12-12",
+      "dependencia": "T10",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "s016",
+      "id": "T13",
+      "nombre": "Configurar auditd y UFW",
+      "hito": "H2",
+      "rol": "Auditoría",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-11",
+      "termino": "2026-12-12",
+      "dependencia": "T10",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "s017",
+      "id": "T14",
+      "nombre": "Ejecutar pruebas de validación P1-P8",
+      "hito": "H3",
+      "rol": "Auditoría",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-13",
+      "dependencia": "T09",
+      "estado": "En progreso"
+    },
+    {
+      "_id": "s018",
+      "id": "T15",
+      "nombre": "Desarrollar y publicar sistema web de gestión",
+      "hito": "H3",
+      "rol": "Desarrollo",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-13",
+      "dependencia": "T01",
+      "estado": "En progreso"
+    },
+    {
+      "_id": "s019",
+      "id": "T16",
+      "nombre": "Snapshots, evaluación CIA, riesgos y mejoras",
+      "hito": "H3",
+      "rol": "Auditoría",
+      "responsable": "Patrick Santibáñez",
+      "inicio": "2026-12-13",
+      "termino": "2026-12-14",
+      "dependencia": "T14",
+      "estado": "Pendiente"
+    }
+  ],
+  "problematica": {
+    "contexto": "El laboratorio de computación de la sede registra el ingreso y la salida de estudiantes en planillas en papel. Este registro es incompleto, se pierde o se adultera con facilidad y no permite reconstruir quién utilizó el laboratorio ante un incidente (daño o pérdida de equipos, uso indebido). Además, las planillas exponen datos personales (RUT y nombre) sin ningún control de acceso. Se requiere una aplicación web de control de acceso, desplegada en la nube, que registre usuarios y movimientos de entrada y salida, con la base de datos aislada y protegida.",
+    "actores": "Estudiantes (usuarios del laboratorio); docentes; encargado de laboratorio (registra accesos); administrador TI (administra servidores); desarrollador (mantiene la aplicación); auditor (revisa registros y cumplimiento).",
+    "procesos": "Registro de usuarios autorizados; registro de entradas y salidas; consulta del historial de accesos; investigación de incidentes; respaldo y recuperación de la información.",
+    "necesidades": "Registro confiable y trazable de cada acceso; protección de datos personales conforme a la Ley 19.628 y la Ley 21.719 de protección de datos; base de datos no expuesta a Internet; acceso administrativo fuerte y auditado; disponibilidad durante el horario académico y capacidad de recuperación ante pérdida de datos.",
+    "dependencias": "AWS Academy Learner Lab (sesiones de duración limitada, región us-east-1); repositorios de paquetes de Ubuntu 24.04 (requieren salida temporal desde la subred privada); MariaDB 10.11, Apache 2.4 y PHP en Ubuntu; GitHub para el control de versiones y Cloudflare Pages para publicar el sistema de gestión.",
+    "limitaciones": "La cuenta de AWS Academy no permite administrar IAM, CloudTrail ni el cifrado de volúmenes EBS, por lo que identidad, MFA, cifrado en reposo y auditoría se aplican a nivel de sistema operativo. La IP pública de las instancias cambia al reiniciar el laboratorio (mitigado con IP elástica). Se utiliza una sola zona de disponibilidad y un certificado TLS autofirmado. El presupuesto del laboratorio es limitado, por lo que el NAT Gateway se usa solo de forma temporal."
+  },
+  "caracteristicas": [
+    {
+      "_id": "s020",
+      "id": "C1",
+      "caracteristica": "Manejo de datos personales (RUT, nombre, carrera)",
+      "impactoDiseno": "Obliga a aislar la base de datos en una subred privada sin IP pública, a restringir su acceso al servidor web y a cifrar los respaldos (LUKS)."
+    },
+    {
+      "_id": "s021",
+      "id": "C2",
+      "caracteristica": "Necesidad de trazabilidad de los accesos",
+      "impactoDiseno": "Cada registro guarda fecha y hora automáticas en la BD; a nivel de servidores se activa auditd para registrar acciones administrativas."
+    },
+    {
+      "_id": "s022",
+      "id": "C3",
+      "caracteristica": "Disponibilidad en horario académico",
+      "impactoDiseno": "Se define zona de disponibilidad, respaldo diario automatizado, restauración probada y snapshots de los volúmenes."
+    },
+    {
+      "_id": "s023",
+      "id": "C4",
+      "caracteristica": "Administración remota de los servidores",
+      "impactoDiseno": "SSH solo con llave ED25519, sin root ni contraseña, MFA TOTP para administradores y acceso a bd-13 solo a través de web-13 (bastión)."
+    },
+    {
+      "_id": "s024",
+      "id": "C5",
+      "caracteristica": "Entorno académico con recursos limitados",
+      "impactoDiseno": "Instancias t3.micro, NAT solo temporal y controles implementados en el SO por las restricciones de AWS Academy."
+    }
+  ],
+  "requerimientos": [
+    {
+      "_id": "s025",
+      "id": "RF-01",
+      "tipo": "Funcional",
+      "categoria": "Funcionalidad",
+      "descripcion": "Registrar usuarios del laboratorio con RUT (único), nombre y carrera.",
+      "control": "SI-10"
+    },
+    {
+      "_id": "s026",
+      "id": "RF-02",
+      "tipo": "Funcional",
+      "categoria": "Funcionalidad",
+      "descripcion": "Registrar entradas y salidas de un usuario a un laboratorio, con fecha y hora automáticas.",
+      "control": "AU-3"
+    },
+    {
+      "_id": "s027",
+      "id": "RF-03",
+      "tipo": "Funcional",
+      "categoria": "Funcionalidad",
+      "descripcion": "Listar los registros de acceso desde la base de datos, mostrando los datos del usuario relacionado.",
+      "control": "AC-3"
+    },
+    {
+      "_id": "s028",
+      "id": "RF-04",
+      "tipo": "Funcional",
+      "categoria": "Funcionalidad",
+      "descripcion": "Validar los datos ingresados (campos obligatorios, RUT no duplicado, tipo de movimiento válido) antes de guardarlos.",
+      "control": "SI-10"
+    },
+    {
+      "_id": "s029",
+      "id": "RF-05",
+      "tipo": "Funcional",
+      "categoria": "Funcionalidad",
+      "descripcion": "Generar respaldos automáticos diarios de la base de datos.",
+      "control": "CP-9"
+    },
+    {
+      "_id": "s030",
+      "id": "RNF-01",
+      "tipo": "No funcional",
+      "categoria": "Seguridad",
+      "descripcion": "La base de datos no debe tener IP pública y solo debe aceptar conexiones desde el Security Group de la instancia web.",
+      "control": "SC-7, AC-4"
+    },
+    {
+      "_id": "s031",
+      "id": "RNF-02",
+      "tipo": "No funcional",
+      "categoria": "Seguridad",
+      "descripcion": "El acceso administrativo SSH debe usar llave ED25519 y MFA TOTP, sin acceso root ni por contraseña.",
+      "control": "IA-2(1), AC-17"
+    },
+    {
+      "_id": "s032",
+      "id": "RNF-03",
+      "tipo": "No funcional",
+      "categoria": "Seguridad",
+      "descripcion": "Los respaldos de la base de datos deben almacenarse cifrados en reposo (volumen LUKS).",
+      "control": "SC-28"
+    },
+    {
+      "_id": "s033",
+      "id": "RNF-04",
+      "tipo": "No funcional",
+      "categoria": "Seguridad",
+      "descripcion": "Los usuarios del sistema operativo deben tener solo los privilegios de su rol y las acciones críticas deben quedar auditadas.",
+      "control": "AC-6, AU-12"
+    },
+    {
+      "_id": "s034",
+      "id": "RNF-05",
+      "tipo": "No funcional",
+      "categoria": "Disponibilidad",
+      "descripcion": "Respaldo diario automatizado, restauración probada y snapshots de los volúmenes de ambas instancias.",
+      "control": "CP-9, CP-10"
+    },
+    {
+      "_id": "s035",
+      "id": "RNF-06",
+      "tipo": "No funcional",
+      "categoria": "Rendimiento",
+      "descripcion": "La aplicación debe responder en menos de 2 segundos al insertar o listar registros con instancias t3.micro.",
+      "control": "SC-5"
+    }
+  ],
+  "proveedores": [
+    {
+      "_id": "s036",
+      "proveedor": "AWS (seleccionado)",
+      "servicio": "Amazon VPC con subred pública y privada, Internet Gateway, Security Groups y 2 instancias EC2 t3.micro con Ubuntu Server 24.04 (EBS gp3).",
+      "seguridad": "Security Groups con estado y referencias entre grupos; tablas de rutas por subred; NACL. En AWS Academy no se dispone de IAM, CloudTrail ni cifrado EBS, por lo que se complementa en el SO.",
+      "disponibilidad": "Región us-east-1 con 6 zonas de disponibilidad; SLA de EC2 de 99,99 % por región; snapshots EBS.",
+      "costo": "~21,4",
+      "detalleCosto": "2 x EC2 t3.micro (730 h x USD 0,0104) = 15,18; 2 x EBS gp3 10 GiB (USD 0,08/GB) = 1,60; 1 IPv4 pública/elástica (730 h x USD 0,005) = 3,65; snapshots ~20 GiB (USD 0,05/GB) = 1,00.",
+      "fuente": "AWS Pricing Calculator (calculator.aws), región us-east-1, diciembre de 2026",
+      "beneficios": "Disponible sin costo para el estudiante mediante AWS Academy; control granular de red; Security Group como origen de reglas (requerido por la pauta).",
+      "limitaciones": "Sesiones del laboratorio limitadas; sin IAM/CloudTrail/KMS; IP pública cambia sin IP elástica.",
+      "riesgos": "Pérdida de acceso si expira la cuenta del laboratorio; costos del NAT si no se elimina; una sola AZ como punto único de falla."
+    },
+    {
+      "_id": "s037",
+      "proveedor": "Microsoft Azure",
+      "servicio": "Azure Virtual Network con dos subredes, NAT Gateway opcional, Network Security Groups y 2 máquinas virtuales B1s con Ubuntu 24.04 y discos administrados.",
+      "seguridad": "NSG asociados a subred o NIC con Application Security Groups; Microsoft Entra ID, Defender for Cloud y cifrado de discos por defecto (no disponibles en una cuenta académica limitada).",
+      "disponibilidad": "Región East US con zonas de disponibilidad; SLA de 99,9 % para VM única con disco Premium SSD.",
+      "costo": "~22",
+      "detalleCosto": "2 x VM B1s (730 h x USD 0,0104) = 15,18; 2 x disco administrado Standard SSD pequeño ~ 3,00; 1 IP pública estándar (730 h x USD 0,005) = 3,65.",
+      "fuente": "Calculadora de precios de Azure (azure.microsoft.com/pricing/calculator), región East US, diciembre de 2026",
+      "beneficios": "Cifrado de discos y gestión de identidad integrados; Application Security Groups equivalentes a referenciar Security Groups.",
+      "limitaciones": "No hay una cuenta de laboratorio provista por la asignatura; curva de aprendizaje distinta a la trabajada en las unidades anteriores.",
+      "riesgos": "Costo real con tarjeta del estudiante; dependencia de créditos de Azure for Students; diferencias de nomenclatura que dificultan reutilizar lo implementado."
+    }
+  ],
+  "seleccion": {
+    "proveedor": "AWS (Amazon VPC + EC2) en la región us-east-1",
+    "justificacion": "AWS cumple los requerimientos funcionales al alojar la aplicación (RF-01 a RF-04) y permite automatizar respaldos en la instancia (RF-05). En seguridad, la VPC propia con subred privada sin ruta a Internet y el Security Group de la BD que solo acepta tráfico desde el Security Group web satisfacen RNF-01; RNF-02 a RNF-04 se cubren a nivel de SO por la restricción de IAM/CloudTrail. En disponibilidad, los snapshots EBS y la IP elástica apoyan RNF-05. El costo es similar al de Azure (~USD 21 vs. ~USD 22 mensuales), pero AWS está disponible sin costo mediante AWS Academy y es la plataforma trabajada en las unidades anteriores.",
+    "gobiernoTI": "La selección se alinea con la gestión de riesgos y el uso responsable de recursos: se elige la plataforma provista institucionalmente, se aplican controles NIST SP 800-53 para identidad, acceso, monitoreo, continuidad y respaldo, y se documentan las limitaciones del proveedor como riesgos residuales."
+  },
+  "componentesAcceso": [
+    {
+      "_id": "s038",
+      "componente": "Usuarios del SO (admin_13, dev_13, audit_13)",
+      "tipo": "Usuarios",
+      "mecanismo": "Un usuario por rol, llaves ED25519 individuales, sin acceso root directo.",
+      "rolProtector": "Garantiza la identificación individual y la rendición de cuentas.",
+      "control": "IA-2, AC-2"
+    },
+    {
+      "_id": "s039",
+      "componente": "Grupos administracion_13, desarrollo_13, auditoria_13",
+      "tipo": "Roles",
+      "mecanismo": "Reglas en /etc/sudoers.d con comandos específicos por grupo; directorios por área con permisos 2770.",
+      "rolProtector": "Limita cada rol a las acciones necesarias (mínimo privilegio).",
+      "control": "AC-6, AC-3"
+    },
+    {
+      "_id": "s040",
+      "componente": "Acceso SSH a web-13 y bd-13",
+      "tipo": "Endpoint",
+      "mecanismo": "SSH 22 solo desde la IP del administrador; bd-13 solo desde web-13; MFA TOTP para administración; AllowGroups.",
+      "rolProtector": "Protege el canal de administración remota.",
+      "control": "AC-17, IA-2(1)"
+    },
+    {
+      "_id": "s041",
+      "componente": "Base de datos ti3062_13",
+      "tipo": "Base de datos",
+      "mecanismo": "Usuario app_13 con SELECT/INSERT, limitado al host 10.13.1.27; MariaDB escucha solo en 10.13.2.121; puerto 3306 solo desde sg-web-13.",
+      "rolProtector": "Evita accesos directos y limita el impacto de una credencial filtrada.",
+      "control": "AC-6, AC-4"
+    },
+    {
+      "_id": "s042",
+      "componente": "Aplicación web (80/443)",
+      "tipo": "Endpoint",
+      "mecanismo": "Único servicio expuesto a Internet; HTTPS; consultas preparadas (PDO); credenciales en /etc/ti3062/app.ini (640 root:www-data).",
+      "rolProtector": "Reduce la superficie de ataque y protege las credenciales.",
+      "control": "SC-7, SC-8, IA-5"
+    },
+    {
+      "_id": "s043",
+      "componente": "Consola y API de AWS",
+      "tipo": "API",
+      "mecanismo": "Acceso mediante la cuenta de AWS Academy con credenciales temporales de sesión.",
+      "rolProtector": "Restringe quién puede modificar la infraestructura.",
+      "control": "AC-2"
+    }
+  ],
+  "controles": [
+    {
+      "_id": "s044",
+      "codigo": "SC-7",
+      "nombre": "Protección de límites",
+      "riesgo": "Exposición directa de la base de datos a Internet y accesos no autorizados desde redes externas.",
+      "punto": "VPC-13, subred privada sin ruta a Internet, tablas de rutas y Security Groups.",
+      "capa": "Red",
+      "requerimiento": "RNF-01",
+      "justificacion": "Segmenta la red en una zona pública y una privada; la BD queda sin IP pública ni ruta 0.0.0.0/0. Impacto: un atacante externo no puede alcanzar bd-13 (verificado con P2 y P4).",
+      "estado": "Implementado"
+    },
+    {
+      "_id": "s045",
+      "codigo": "AC-4",
+      "nombre": "Control del flujo de información",
+      "riesgo": "Movimiento lateral o conexiones a la BD desde orígenes no autorizados.",
+      "punto": "sg-bd-13 con origen sg-web-13 (3306 y 22); usuario app_13 limitado al host 10.13.1.27.",
+      "capa": "Red",
+      "requerimiento": "RNF-01",
+      "justificacion": "Solo el servidor web puede comunicarse con la base de datos. Impacto: se demostró el rechazo de conexiones desde otro host (P3, error 1130).",
+      "estado": "Implementado"
+    },
+    {
+      "_id": "s046",
+      "codigo": "AC-6",
+      "nombre": "Mínimo privilegio",
+      "riesgo": "Abuso de privilegios por cuentas con permisos excesivos.",
+      "punto": "Usuario de BD app_13 (solo SELECT, INSERT); reglas sudoers con comandos específicos por grupo.",
+      "capa": "Identidad",
+      "requerimiento": "RNF-04",
+      "justificacion": "Cada identidad tiene solo los permisos de su función. Impacto: si se compromete la aplicación, el atacante no puede borrar ni modificar tablas.",
+      "estado": "En progreso"
+    },
+    {
+      "_id": "s047",
+      "codigo": "IA-2(1)",
+      "nombre": "Autenticación multifactor para cuentas privilegiadas",
+      "riesgo": "Robo o filtración de la llave privada del administrador.",
+      "punto": "SSH de web-13 y bd-13 para el grupo administracion_13 (llave + TOTP).",
+      "capa": "Identidad",
+      "requerimiento": "RNF-02",
+      "justificacion": "Exige un segundo factor para el acceso privilegiado. Impacto: una llave filtrada no basta para administrar los servidores.",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "s048",
+      "codigo": "AC-17",
+      "nombre": "Acceso remoto",
+      "riesgo": "Ataques de fuerza bruta y acceso remoto como root.",
+      "punto": "sshd_config: PermitRootLogin no, PasswordAuthentication no, MaxAuthTries 3, AllowGroups; SSH 22 solo desde la IP del administrador.",
+      "capa": "Identidad",
+      "requerimiento": "RNF-02",
+      "justificacion": "Restringe y endurece el canal de administración remota.",
+      "estado": "En progreso"
+    },
+    {
+      "_id": "s049",
+      "codigo": "SC-28",
+      "nombre": "Protección de la información en reposo",
+      "riesgo": "Lectura de los respaldos ante acceso al volumen o a un snapshot.",
+      "punto": "Volumen LUKS montado en /respaldos en ambas instancias.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-03",
+      "justificacion": "Compensa la imposibilidad de cifrar EBS en AWS Academy. Impacto: sin la clave, los respaldos son ilegibles (P8).",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "s050",
+      "codigo": "AU-12",
+      "nombre": "Generación de registros de auditoría",
+      "riesgo": "Cambios no autorizados sin trazabilidad.",
+      "punto": "auditd con reglas sobre sudo, /etc/passwd, /etc/sudoers, sshd_config y accesos SSH.",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-04",
+      "justificacion": "Reemplaza a CloudTrail (no disponible) con auditoría a nivel de SO.",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "s051",
+      "codigo": "CP-9",
+      "nombre": "Respaldo del sistema",
+      "riesgo": "Pérdida de los registros de acceso por falla o error humano.",
+      "punto": "cron diario con mysqldump hacia /respaldos (LUKS) en bd-13; snapshots EBS.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-05",
+      "justificacion": "Garantiza la recuperación de la información; se valida con una restauración probada.",
+      "estado": "Pendiente"
+    },
+    {
+      "_id": "s052",
+      "codigo": "SI-2",
+      "nombre": "Corrección de fallas",
+      "riesgo": "Explotación de vulnerabilidades conocidas en paquetes desactualizados.",
+      "punto": "apt upgrade en bd-13 durante la ventana con NAT temporal y en web-13.",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-04",
+      "justificacion": "Mantiene el SO y los servicios con los parches de seguridad vigentes.",
+      "estado": "Implementado"
+    }
+  ],
+  "infraestructura": [
+    {
+      "_id": "s053",
+      "componente": "VPC",
+      "nombre": "VPC-13",
+      "identificador": "vpc-08be1e5776812ab3e",
+      "valor": "10.13.0.0/16; resolución y nombres de host DNS habilitados",
+      "proposito": "Red aislada del proyecto"
+    },
+    {
+      "_id": "s054",
+      "componente": "Subred pública",
+      "nombre": "subnet-publica-13",
+      "identificador": "subnet-0de10b2313a31cead",
+      "valor": "10.13.1.0/24; us-east-1a; IPv4 pública automática: Sí",
+      "proposito": "Publicación de la aplicación web"
+    },
+    {
+      "_id": "s055",
+      "componente": "Subred privada",
+      "nombre": "subnet-privada-13",
+      "identificador": "subnet-0e72536754d67d96f",
+      "valor": "10.13.2.0/24; us-east-1a; IPv4 pública automática: No",
+      "proposito": "Alojamiento aislado de la base de datos"
+    },
+    {
+      "_id": "s056",
+      "componente": "Internet Gateway",
+      "nombre": "IGW-13",
+      "identificador": "igw-0c4a02cae9e3caa93",
+      "valor": "Attached a VPC-13",
+      "proposito": "Salida a Internet de la subred pública"
+    },
+    {
+      "_id": "s057",
+      "componente": "Tabla de rutas pública",
+      "nombre": "rt-publica-13",
+      "identificador": "rtb-0e214bdd94e75cb09",
+      "valor": "10.13.0.0/16 -> local; 0.0.0.0/0 -> IGW-13",
+      "proposito": "Enrutamiento de la subred pública"
+    },
+    {
+      "_id": "s058",
+      "componente": "Tabla de rutas privada",
+      "nombre": "rt-privada-13",
+      "identificador": "rtb-0b69e9c1ced3c322e",
+      "valor": "10.13.0.0/16 -> local (sin ruta a Internet)",
+      "proposito": "Aislamiento de la subred privada"
+    },
+    {
+      "_id": "s059",
+      "componente": "Instancia web",
+      "nombre": "web-13",
+      "identificador": "i-063ee17e94f9b150c",
+      "valor": "Ubuntu Server 24.04, t3.micro, IP privada 10.13.1.27, IP elástica 184.194.130.170",
+      "proposito": "Aplicación de control de acceso (Apache + PHP) y bastión SSH"
+    },
+    {
+      "_id": "s060",
+      "componente": "Instancia base de datos",
+      "nombre": "bd-13",
+      "identificador": "i-0fe09fc3fe718280b",
+      "valor": "Ubuntu Server 24.04, t3.micro, IP privada 10.13.2.121, sin IP pública",
+      "proposito": "MariaDB 10.11 con la base ti3062_13"
+    }
+  ],
+  "securityGroups": [
+    {
+      "_id": "s061",
+      "grupo": "sg-web-13 (sg-083b1de2a5f3df8c8)",
+      "puerto": "80",
+      "protocolo": "TCP",
+      "origen": "0.0.0.0/0",
+      "justificacion": "Publicación de la aplicación por HTTP.",
+      "control": "SC-7"
+    },
+    {
+      "_id": "s062",
+      "grupo": "sg-web-13 (sg-083b1de2a5f3df8c8)",
+      "puerto": "443",
+      "protocolo": "TCP",
+      "origen": "0.0.0.0/0",
+      "justificacion": "Publicación de la aplicación cifrada por HTTPS.",
+      "control": "SC-7, SC-8"
+    },
+    {
+      "_id": "s063",
+      "grupo": "sg-web-13 (sg-083b1de2a5f3df8c8)",
+      "puerto": "22",
+      "protocolo": "TCP",
+      "origen": "IP de administración del estudiante (/32)",
+      "justificacion": "Administración remota solo desde el equipo del administrador.",
+      "control": "AC-17"
+    },
+    {
+      "_id": "s064",
+      "grupo": "sg-bd-13 (sg-0b6a9a72b2a6e4894)",
+      "puerto": "3306",
+      "protocolo": "TCP",
+      "origen": "sg-web-13 (sg-083b1de2a5f3df8c8)",
+      "justificacion": "Solo la instancia web puede conectarse al motor de base de datos.",
+      "control": "AC-4, SC-7"
+    },
+    {
+      "_id": "s065",
+      "grupo": "sg-bd-13 (sg-0b6a9a72b2a6e4894)",
+      "puerto": "22",
+      "protocolo": "TCP",
+      "origen": "sg-web-13 (sg-083b1de2a5f3df8c8)",
+      "justificacion": "Administración de bd-13 solo a través de web-13 (bastión).",
+      "control": "AC-17, AC-4"
+    }
+  ],
+  "disponibilidad": {
+    "zona": "us-east-1a",
+    "justificacionZona": "Ambas instancias se ubican en la misma zona para minimizar la latencia entre la aplicación y la base de datos, y por las restricciones del entorno AWS Academy. Se reconoce como riesgo residual que la zona sea un punto único de falla.",
+    "respaldo": "Pendiente: tarea cron diaria en bd-13 que ejecuta mysqldump de ti3062_13 y guarda el archivo comprimido en /respaldos (volumen LUKS).",
+    "restauracion": "Pendiente: restauración del último respaldo en una base de prueba y verificación del número de registros.",
+    "snapshots": "Pendiente: snapshots de los volúmenes de web-13 y bd-13 al cierre de la implementación."
+  },
+  "bitacora": [
+    {
+      "_id": "s066",
+      "fecha": "2026-12-01",
+      "categoria": "Red",
+      "configuracion": "Creación de la VPC VPC-13 (10.13.0.0/16) y habilitación de DNS",
+      "comando": "VPC > Crear VPC > Solo la VPC; Acciones > Editar configuración de VPC",
+      "responsable": "Administración",
+      "referencia": "T04 / SC-7",
+      "justificacion": "Red propia aislada; no se utiliza la VPC predeterminada.",
+      "evidenciaTitulo": "Detalle de la VPC VPC-13",
+      "evidenciaDescripcion": "Se observa el CIDR 10.13.0.0/16, la resolución y los nombres de host DNS habilitados y que no es la VPC predeterminada.",
+      "imagen": ""
+    },
+    {
+      "_id": "s067",
+      "fecha": "2026-12-01",
+      "categoria": "Red",
+      "configuracion": "Creación de subnet-publica-13 (10.13.1.0/24) y subnet-privada-13 (10.13.2.0/24) en us-east-1a",
+      "comando": "VPC > Subredes > Crear subred",
+      "responsable": "Administración",
+      "referencia": "T04 / SC-7",
+      "justificacion": "Segmentación entre la capa web y la capa de datos.",
+      "evidenciaTitulo": "Subredes de VPC-13",
+      "evidenciaDescripcion": "Lista de subredes con sus CIDR y zona de disponibilidad.",
+      "imagen": ""
+    },
+    {
+      "_id": "s068",
+      "fecha": "2026-12-01",
+      "categoria": "Red",
+      "configuracion": "Asignación automática de IPv4 pública habilitada solo en subnet-publica-13",
+      "comando": "Subred > Acciones > Editar la configuración de la subred",
+      "responsable": "Administración",
+      "referencia": "T04 / SC-7",
+      "justificacion": "La instancia de BD no debe recibir IP pública.",
+      "evidenciaTitulo": "Asignación de IP pública por subred",
+      "evidenciaDescripcion": "Pública: Sí; privada: No.",
+      "imagen": ""
+    },
+    {
+      "_id": "s069",
+      "fecha": "2026-12-01",
+      "categoria": "Red",
+      "configuracion": "Creación de IGW-13 y conexión a VPC-13",
+      "comando": "VPC > Puertas de enlace de Internet > Crear; Acciones > Conectar a la VPC",
+      "responsable": "Administración",
+      "referencia": "T04 / SC-7",
+      "justificacion": "Salida a Internet únicamente para la subred pública.",
+      "evidenciaTitulo": "IGW-13 en estado Attached",
+      "evidenciaDescripcion": "Internet Gateway conectado a VPC-13.",
+      "imagen": ""
+    },
+    {
+      "_id": "s070",
+      "fecha": "2026-12-01",
+      "categoria": "Red",
+      "configuracion": "Tabla rt-publica-13 con 0.0.0.0/0 -> IGW-13, asociada a subnet-publica-13",
+      "comando": "Tablas de enrutamiento > Crear; Editar rutas; Editar asociaciones de subredes",
+      "responsable": "Administración",
+      "referencia": "T04 / SC-7",
+      "justificacion": "Hace pública a la subred mediante su tabla de rutas.",
+      "evidenciaTitulo": "Rutas y asociación de rt-publica-13",
+      "evidenciaDescripcion": "Ruta local y ruta por defecto hacia IGW-13; asociación explícita con subnet-publica-13.",
+      "imagen": ""
+    },
+    {
+      "_id": "s071",
+      "fecha": "2026-12-01",
+      "categoria": "Red",
+      "configuracion": "Tabla rt-privada-13 solo con ruta local, asociada a subnet-privada-13",
+      "comando": "Tablas de enrutamiento > Crear; Editar asociaciones de subredes",
+      "responsable": "Administración",
+      "referencia": "T04 / SC-7, AC-4",
+      "justificacion": "Sin ruta 0.0.0.0/0, la subred privada no tiene salida a Internet.",
+      "evidenciaTitulo": "rt-privada-13 (estado final)",
+      "evidenciaDescripcion": "Solo la ruta 10.13.0.0/16 -> local; asociada a subnet-privada-13.",
+      "imagen": ""
+    },
+    {
+      "_id": "s072",
+      "fecha": "2026-12-01",
+      "categoria": "Security Groups",
+      "configuracion": "Creación de sg-web-13 (80/443 desde 0.0.0.0/0; 22 desde IP de administración) y sg-bd-13 (3306 y 22 solo desde sg-web-13)",
+      "comando": "EC2 > Grupos de seguridad > Crear grupo de seguridad",
+      "responsable": "Administración",
+      "referencia": "T05 / SC-7, AC-4",
+      "justificacion": "Reglas mínimas de la pauta; el origen del puerto de BD es el Security Group web, no un rango de red. AWS no permite nombres con prefijo 'sg-', por lo que se usó sgweb-13/sgbd-13 con etiqueta Name sg-web-13/sg-bd-13.",
+      "evidenciaTitulo": "Reglas de entrada de los Security Groups",
+      "evidenciaDescripcion": "Reglas de sg-web-13 y sg-bd-13 con el origen sg-web-13 en la BD.",
+      "imagen": ""
+    },
+    {
+      "_id": "s073",
+      "fecha": "2026-12-09",
+      "categoria": "Instancias",
+      "configuracion": "Lanzamiento de web-13 (subred pública, sg-web-13) y bd-13 (subred privada, sin IP pública, sg-bd-13) con Ubuntu 24.04 t3.micro y volumen adicional de 2 GiB",
+      "comando": "EC2 > Lanzar instancias; par de claves key-13 (ED25519)",
+      "responsable": "Administración",
+      "referencia": "T06 / SC-7",
+      "justificacion": "Separación de la capa web y la capa de datos; el volumen adicional se destina a LUKS.",
+      "evidenciaTitulo": "Instancias web-13 y bd-13 en ejecución",
+      "evidenciaDescripcion": "Ambas instancias con 3/3 comprobaciones en us-east-1a; bd-13 sin IP pública.",
+      "imagen": ""
+    },
+    {
+      "_id": "s074",
+      "fecha": "2026-12-09",
+      "categoria": "Instancias",
+      "configuracion": "Configuración de hostnames web-13 y bd-13; acceso a bd-13 solo a través de web-13",
+      "comando": "sudo hostnamectl set-hostname web-13 / bd-13; ssh -o ProxyCommand=\"ssh -W %h:%p ubuntu@web-13\" ubuntu@10.13.2.121",
+      "responsable": "Administración",
+      "referencia": "T06 / AC-17",
+      "justificacion": "Identificación de cada servidor en las evidencias; bastión para la subred privada.",
+      "evidenciaTitulo": "Sesiones SSH en web-13 y bd-13",
+      "evidenciaDescripcion": "El prompt muestra el hostname; el último acceso a bd-13 proviene de 10.13.1.27.",
+      "imagen": ""
+    },
+    {
+      "_id": "s075",
+      "fecha": "2026-12-09",
+      "categoria": "Red",
+      "configuracion": "Salida temporal: NAT Gateway nat-13 y ruta 0.0.0.0/0 en rt-privada-13 para instalar paquetes en bd-13",
+      "comando": "VPC > Gateways NAT > Crear; rt-privada-13 > Editar rutas",
+      "responsable": "Administración",
+      "referencia": "T07",
+      "justificacion": "Salida transitoria permitida por la pauta para instalar paquetes.",
+      "evidenciaTitulo": "Ruta temporal hacia nat-13",
+      "evidenciaDescripcion": "rt-privada-13 con ruta 0.0.0.0/0 -> nat-0e1b30571ca9c82e4 (estado transitorio).",
+      "imagen": ""
+    },
+    {
+      "_id": "s076",
+      "fecha": "2026-12-09",
+      "categoria": "Instancias",
+      "configuracion": "Instalación de mariadb-server, auditd, libpam-google-authenticator, cryptsetup y ufw en bd-13; actualización del sistema",
+      "comando": "sudo apt update && sudo apt install -y mariadb-server auditd libpam-google-authenticator cryptsetup ufw; sudo apt upgrade -y",
+      "responsable": "Administración",
+      "referencia": "T07 / SI-2",
+      "justificacion": "Paquetes necesarios para la BD y el endurecimiento; parches de seguridad aplicados.",
+      "evidenciaTitulo": "Versiones de los paquetes instalados en bd-13",
+      "evidenciaDescripcion": "MariaDB 10.11.14, auditctl 3.1.2, cryptsetup 2.7.0, google-authenticator y ufw 0.36.2.",
+      "imagen": ""
+    },
+    {
+      "_id": "s077",
+      "fecha": "2026-12-09",
+      "categoria": "Red",
+      "configuracion": "Cierre de la salida temporal: eliminación de la ruta, del NAT Gateway y liberación de la IP elástica",
+      "comando": "rt-privada-13 > Editar rutas (quitar 0.0.0.0/0); Gateways NAT > Eliminar; Liberar IP elástica",
+      "responsable": "Administración",
+      "referencia": "T07 / SC-7",
+      "justificacion": "El estado final evaluado debe quedar sin salida a Internet.",
+      "evidenciaTitulo": "rt-privada-13 sin ruta a Internet",
+      "evidenciaDescripcion": "Solo queda la ruta local.",
+      "imagen": ""
+    },
+    {
+      "_id": "s078",
+      "fecha": "2026-12-09",
+      "categoria": "Aplicación",
+      "configuracion": "Creación de la BD ti3062_13 (usuarios, registros_acceso) y del usuario app_13@10.13.1.27 con SELECT e INSERT; MariaDB escuchando solo en 10.13.2.121",
+      "comando": "sudo mariadb < bd_setup.sql; bind-address = 10.13.2.121 en 50-server.cnf; mariadb-secure-installation",
+      "responsable": "Desarrollo",
+      "referencia": "T08 / AC-6, AC-4",
+      "justificacion": "Usuario exclusivo de la aplicación, sin ALL ni acceso desde '%'.",
+      "evidenciaTitulo": "Tablas y privilegios de app_13",
+      "evidenciaDescripcion": "SHOW TABLES, SHOW GRANTS (hash ocultado) y puerto 3306 en la IP privada.",
+      "imagen": ""
+    },
+    {
+      "_id": "s079",
+      "fecha": "2026-12-09",
+      "categoria": "Aplicación",
+      "configuracion": "Despliegue de la aplicación PHP en web-13 con credenciales en /etc/ti3062/app.ini (640 root:www-data) y HTTPS con certificado autofirmado",
+      "comando": "sudo apt install apache2 php libapache2-mod-php php-mysql mariadb-client; a2enmod ssl; a2ensite default-ssl",
+      "responsable": "Desarrollo",
+      "referencia": "T09 / IA-5, SC-8",
+      "justificacion": "Credenciales fuera del código publicado; transmisión cifrada.",
+      "evidenciaTitulo": "Permisos del archivo de credenciales",
+      "evidenciaDescripcion": "-rw-r----- root www-data /etc/ti3062/app.ini; Apache activo.",
+      "imagen": ""
+    },
+    {
+      "_id": "s080",
+      "fecha": "2026-12-09",
+      "categoria": "Aplicación",
+      "configuracion": "Cambio de la contraseña de app_13 (se había utilizado la contraseña de ejemplo del script)",
+      "comando": "sudo mariadb -e \"ALTER USER 'app_13'@'10.13.1.27' IDENTIFIED BY '***';\"",
+      "responsable": "Desarrollo",
+      "referencia": "T08 / IA-5",
+      "justificacion": "Corrección del hallazgo H-04.",
+      "evidenciaTitulo": "",
+      "evidenciaDescripcion": "",
+      "imagen": ""
+    },
+    {
+      "_id": "s081",
+      "fecha": "2026-12-09",
+      "categoria": "Disponibilidad",
+      "configuracion": "Asociación de la IP elástica 184.194.130.170 a web-13",
+      "comando": "EC2 > Direcciones IP elásticas > Asignar > Asociar",
+      "responsable": "Administración",
+      "referencia": "T06 / CP-10",
+      "justificacion": "La IP pública cambiaba al reiniciar el laboratorio (hallazgo H-02).",
+      "evidenciaTitulo": "IP elástica asociada a web-13",
+      "evidenciaDescripcion": "",
+      "imagen": ""
+    }
+  ],
+  "pruebas": [
+    {
+      "_id": "s082",
+      "id": "P1",
+      "objetivo": "Acceso a la aplicación desde Internet (80/443)",
+      "comando": "Navegador: http://184.194.130.170 y https://184.194.130.170",
+      "esperado": "Aplicación operativa, inserta y lista datos",
+      "obtenido": "La aplicación responde por HTTP y HTTPS; se insertaron usuarios y registros de acceso y se listan desde la BD.",
+      "estado": "Aprobada",
+      "control": "SC-7, SC-8",
+      "imagen": ""
+    },
+    {
+      "_id": "s083",
+      "id": "P2",
+      "objetivo": "Escaneo de puertos a la instancia de base de datos desde el exterior",
+      "comando": "nmap -Pn 10.13.2.121 (desde el equipo del estudiante y desde web-13)",
+      "esperado": "Sin acceso; sin IP pública",
+      "obtenido": "bd-13 no tiene IP pública asignada (consola EC2). Escaneo pendiente de registrar.",
+      "estado": "Pendiente",
+      "control": "SC-7",
+      "imagen": ""
+    },
+    {
+      "_id": "s084",
+      "id": "P3",
+      "objetivo": "Conexión web -> base de datos con el usuario de aplicación",
+      "comando": "mariadb -h 10.13.2.121 -u app_13 -p ti3062_13 -e \"SELECT CURRENT_USER(); SHOW TABLES;\"",
+      "esperado": "Conexión exitosa solo desde web-13",
+      "obtenido": "Desde web-13: conexión exitosa como app_13@10.13.1.27. Desde bd-13: ERROR 1130, host no permitido.",
+      "estado": "Aprobada",
+      "control": "AC-4, AC-6",
+      "imagen": ""
+    },
+    {
+      "_id": "s085",
+      "id": "P4",
+      "objetivo": "Salida a Internet desde bd-13",
+      "comando": "ping -c 3 8.8.8.8; curl -m 5 https://aws.amazon.com",
+      "esperado": "Falla",
+      "obtenido": "ping: 100 % de pérdida de paquetes; curl: timeout a los 5 s.",
+      "estado": "Aprobada",
+      "control": "SC-7",
+      "imagen": ""
+    },
+    {
+      "_id": "s086",
+      "id": "P5",
+      "objetivo": "SSH con contraseña o como root",
+      "comando": "ssh -o PubkeyAuthentication=no admin_13@web-13; ssh root@web-13",
+      "esperado": "Rechazado",
+      "obtenido": "",
+      "estado": "Pendiente",
+      "control": "AC-17",
+      "imagen": ""
+    },
+    {
+      "_id": "s087",
+      "id": "P6",
+      "objetivo": "SSH administrativo sin código TOTP",
+      "comando": "ssh -i admin_13 admin_13@web-13 (sin ingresar código)",
+      "esperado": "Rechazado",
+      "obtenido": "",
+      "estado": "Pendiente",
+      "control": "IA-2(1)",
+      "imagen": ""
+    },
+    {
+      "_id": "s088",
+      "id": "P7",
+      "objetivo": "Comando no autorizado en sudoers",
+      "comando": "dev_13: sudo cat /etc/shadow; ausearch -k sudo_uso",
+      "esperado": "Denegado y registrado en auditd",
+      "obtenido": "",
+      "estado": "Pendiente",
+      "control": "AC-6, AU-12",
+      "imagen": ""
+    },
+    {
+      "_id": "s089",
+      "id": "P8",
+      "objetivo": "Lectura del volumen LUKS cerrado",
+      "comando": "sudo cryptsetup close respaldos; sudo strings /dev/nvme1n1 | head",
+      "esperado": "Datos ilegibles",
+      "obtenido": "",
+      "estado": "Pendiente",
+      "control": "SC-28",
+      "imagen": ""
+    }
+  ],
+  "hallazgos": [
+    {
+      "_id": "s090",
+      "id": "H-01",
+      "descripcion": "AWS no permite que el nombre de un Security Group comience con 'sg-', lo que impide usar exactamente sg-web-13 y sg-bd-13 como nombre de grupo.",
+      "clasificacion": "Desviación",
+      "requerimiento": "RNF-01",
+      "control": "CM-6",
+      "impacto": "Bajo: no afecta las reglas, solo la nomenclatura.",
+      "correccion": "Nombre de grupo sgweb-13/sgbd-13 y etiqueta Name sg-web-13/sg-bd-13."
+    },
+    {
+      "_id": "s091",
+      "id": "H-02",
+      "descripcion": "La IP pública de web-13 cambia cada vez que se reinicia la sesión del laboratorio.",
+      "clasificacion": "Riesgo",
+      "requerimiento": "RNF-05",
+      "control": "CP-10",
+      "impacto": "Medio: la aplicación y el acceso SSH quedan en una dirección distinta, lo que afecta la disponibilidad percibida.",
+      "correccion": "Se asoció la IP elástica 184.194.130.170 a web-13."
+    },
+    {
+      "_id": "s092",
+      "id": "H-03",
+      "descripcion": "Al reutilizar una IP elástica asignada antes a otro servidor, el cliente SSH bloqueó la conexión por cambio de la huella del host.",
+      "clasificacion": "Comportamiento esperado",
+      "requerimiento": "RNF-02",
+      "control": "IA-3",
+      "impacto": "Ninguno: SSH protege contra suplantación del servidor (MitM).",
+      "correccion": "Se verificó el servidor y se eliminó la huella anterior con ssh-keygen -R."
+    },
+    {
+      "_id": "s093",
+      "id": "H-04",
+      "descripcion": "El usuario app_13 se creó inicialmente con la contraseña de ejemplo incluida en el script SQL.",
+      "clasificacion": "Falla",
+      "requerimiento": "RNF-04",
+      "control": "IA-5",
+      "impacto": "Alto si persistía: la contraseña sería pública al publicar el script en el repositorio.",
+      "correccion": "Se cambió la contraseña con ALTER USER y se mantuvo solo en /etc/ti3062/app.ini (640)."
+    }
+  ],
+  "cia": [
+    {
+      "_id": "s094",
+      "dimension": "Confidencialidad",
+      "controles": "SC-7 y AC-4 (BD aislada y accesible solo desde sg-web-13); AC-6 (app_13 con SELECT/INSERT); SC-28 (respaldos en LUKS); SC-8 (HTTPS).",
+      "verificacion": "P2, P3, P4 y P8.",
+      "impacto": "Los datos personales no son accesibles desde Internet ni desde otros hosts."
+    },
+    {
+      "_id": "s095",
+      "dimension": "Integridad",
+      "controles": "AC-6 (sin permisos UPDATE/DELETE para la aplicación); AU-12 (auditd sobre cambios en archivos críticos); validación de datos y consultas preparadas.",
+      "verificacion": "P3 y P7.",
+      "impacto": "Los registros no pueden ser alterados por la aplicación y los cambios administrativos quedan registrados."
+    },
+    {
+      "_id": "s096",
+      "dimension": "Disponibilidad",
+      "controles": "CP-9 (respaldo diario y restauración); snapshots EBS; IP elástica (CP-10).",
+      "verificacion": "P1 y restauración probada.",
+      "impacto": "Recuperación de la información ante pérdida de datos y acceso estable a la aplicación."
+    }
+  ],
+  "riesgos": [
+    {
+      "_id": "s097",
+      "id": "R1",
+      "riesgo": "Ambas instancias en una sola zona de disponibilidad (us-east-1a).",
+      "impacto": "Una falla de la zona deja el servicio completo fuera de línea hasta restaurar desde snapshots.",
+      "probabilidad": "Bajo",
+      "nivel": "Medio",
+      "tratamiento": "Aceptado; mitigado con snapshots y respaldo diario. Mejora M1."
+    },
+    {
+      "_id": "s098",
+      "id": "R2",
+      "riesgo": "Certificado TLS autofirmado en la aplicación.",
+      "impacto": "Los usuarios aceptan advertencias del navegador, lo que facilita ataques de intermediario.",
+      "probabilidad": "Medio",
+      "nivel": "Medio",
+      "tratamiento": "Aceptado en el entorno académico. Mejora M2."
+    },
+    {
+      "_id": "s099",
+      "id": "R3",
+      "riesgo": "Sin IAM ni CloudTrail en AWS Academy: no hay auditoría de cambios en la infraestructura.",
+      "impacto": "Cambios en Security Groups o rutas no quedan registrados a nivel de proveedor.",
+      "probabilidad": "Medio",
+      "nivel": "Alto",
+      "tratamiento": "Compensado con la bitácora del sistema y auditd en el SO. Mejora M3."
+    },
+    {
+      "_id": "s100",
+      "id": "R4",
+      "riesgo": "Las instancias se detienen al finalizar la sesión del laboratorio.",
+      "impacto": "La aplicación no está disponible fuera de las sesiones activas.",
+      "probabilidad": "Alto",
+      "nivel": "Medio",
+      "tratamiento": "Aceptado por la naturaleza del entorno; IP elástica para mantener la dirección."
+    }
+  ],
+  "gobierno": [
+    {
+      "_id": "s101",
+      "dimension": "Identidad",
+      "practica": "Un usuario individual por rol en cada instancia, con llave ED25519 propia; usuario de BD exclusivo para la aplicación.",
+      "evidencia": "AC-2, IA-2; bitácora T10."
+    },
+    {
+      "_id": "s102",
+      "dimension": "Acceso",
+      "practica": "Mínimo privilegio en sudoers, en la BD y en los Security Groups; MFA para administración.",
+      "evidencia": "AC-6, IA-2(1), AC-4; P3, P6 y P7."
+    },
+    {
+      "_id": "s103",
+      "dimension": "Monitoreo",
+      "practica": "auditd sobre sudo, cuentas, sudoers y SSH; bitácora de implementación con responsable y evidencia.",
+      "evidencia": "AU-12; P7."
+    },
+    {
+      "_id": "s104",
+      "dimension": "Continuidad",
+      "practica": "Zona de disponibilidad justificada, IP elástica y snapshots de ambos volúmenes.",
+      "evidencia": "CP-10; hallazgo H-02."
+    },
+    {
+      "_id": "s105",
+      "dimension": "Respaldo",
+      "practica": "Respaldo diario automatizado cifrado en /respaldos y restauración probada.",
+      "evidencia": "CP-9, SC-28; P8."
+    }
+  ],
+  "mejoras": [
+    {
+      "_id": "s106",
+      "id": "M1",
+      "accion": "Desplegar una réplica de la base de datos en una segunda zona de disponibilidad (o migrar a Amazon RDS Multi-AZ).",
+      "control": "CP-7",
+      "impacto": "Elimina el punto único de falla de la zona (R1).",
+      "prioridad": "Alta"
+    },
+    {
+      "_id": "s107",
+      "id": "M2",
+      "accion": "Usar un dominio propio con certificado válido (Let's Encrypt) y redirigir HTTP a HTTPS.",
+      "control": "SC-8, SC-17",
+      "impacto": "Elimina las advertencias del navegador y el riesgo de intermediario (R2).",
+      "prioridad": "Alta"
+    },
+    {
+      "_id": "s108",
+      "id": "M3",
+      "accion": "Centralizar los registros de auditd en un servicio externo (CloudWatch Logs) y habilitar CloudTrail en una cuenta con permisos completos.",
+      "control": "AU-6, AU-9",
+      "impacto": "Protege los registros ante la manipulación local y agrega trazabilidad del proveedor (R3).",
+      "prioridad": "Media"
+    },
+    {
+      "_id": "s109",
+      "id": "M4",
+      "accion": "Gestionar las credenciales de la aplicación con AWS Secrets Manager y rotación automática.",
+      "control": "IA-5",
+      "impacto": "Evita credenciales estáticas en el servidor (hallazgo H-04).",
+      "prioridad": "Media"
+    },
+    {
+      "_id": "s110",
+      "id": "M5",
+      "accion": "Agregar fail2ban o un WAF delante de la aplicación.",
+      "control": "SI-4",
+      "impacto": "Detecta y bloquea intentos de fuerza bruta o ataques web.",
+      "prioridad": "Baja"
+    }
+  ]
+}
