@@ -143,7 +143,11 @@ export function aplicarSync(p: Proyecto, s: RespuestaSync): { p: Proyecto; resum
       }
     }
   }
-  const identidades: Row[] = [...p.identidades]
+  // Las filas que vienen de la EC2 se marcan con origen 'EC2'; si el usuario ya no existe en ninguna
+  // instancia, se quitan. Las filas escritas a mano se conservan. (Filas antiguas sin marca: se tratan
+  // como sincronizadas si están "Implementado" y el usuario termina en _13.)
+  const desdeEc2 = (r: Row) => r.origen === 'EC2' || (!r.origen && r.estado === 'Implementado' && /_13$/.test(r.usuario ?? ''))
+  const identidades: Row[] = inst.length ? p.identidades.filter((r) => !desdeEc2(r) || porUsuario.has(r.usuario)) : [...p.identidades]
   for (const [usuario, e] of porUsuario) {
     const rol = ROL_POR_GRUPO[e.grupo] ?? ''
     const previo = identidades.find((r) => r.usuario === usuario)
@@ -157,6 +161,7 @@ export function aplicarSync(p: Proyecto, s: RespuestaSync): { p: Proyecto; resum
       sudo: [...e.sudo].join('; ') || 'Sin privilegios sudo',
       autenticacion: [...e.auth].join(' · '),
       estado: 'Implementado',
+      origen: 'EC2',
     }
     if (previo) identidades[identidades.indexOf(previo)] = fila
     else identidades.push(fila)
