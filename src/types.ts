@@ -19,6 +19,9 @@ export interface Proyecto {
   configSsh: Row[]
   reglasAuditd: Row[]
   verificaciones: Row[]
+  /** Datos en vivo de la aplicación del caso (RUT y nombre enmascarados). */
+  appUsuarios: Row[]
+  appRegistros: Row[]
   /** Última sincronización con AWS (fecha, origen, instancias, resumen). */
   sync: Record<string, string>
   disponibilidad: Record<string, string>

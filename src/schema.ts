@@ -168,6 +168,26 @@ export const listSchemas: Record<ListKey, { titulo: string; fields: Field[] }> =
       { key: 'estado', label: 'Estado', type: 'select', options: CUMPLE },
     ],
   },
+  appRegistros: {
+    titulo: 'Registros de acceso (aplicación en EC2)',
+    fields: [
+      { key: 'id', label: 'N.°' },
+      { key: 'fecha', label: 'Fecha y hora (UTC)' },
+      { key: 'rut', label: 'RUT (enmascarado)' },
+      { key: 'nombre', label: 'Nombre (enmascarado)' },
+      { key: 'laboratorio', label: 'Laboratorio' },
+      { key: 'tipo', label: 'Tipo', type: 'select', options: ['entrada', 'salida'] },
+    ],
+  },
+  appUsuarios: {
+    titulo: 'Usuarios registrados (aplicación en EC2)',
+    fields: [
+      { key: 'rut', label: 'RUT (enmascarado)' },
+      { key: 'nombre', label: 'Nombre (enmascarado)' },
+      { key: 'carrera', label: 'Carrera' },
+      { key: 'creado', label: 'Creado (UTC)' },
+    ],
+  },
   bitacora: {
     titulo: 'Bitácora de implementación',
     fields: [

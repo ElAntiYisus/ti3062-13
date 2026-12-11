@@ -18,7 +18,9 @@
 # Archivos (600 root:root):
 #   /etc/ti3062/collector.ini  [client] usuario collector_13 (solo INSERT)
 #   /etc/ti3062/agente.ini     [agente] url, token, intervalo, latido   (solo web-13)
-#                              [client] usuario api_13 (solo SELECT) para leer bd-13
+#                              [client] usuario api_13 (solo SELECT) para leer bd-13 y la app
+#  web-13 tambien envia los datos de la aplicacion del caso (usuarios y ultimos
+#  50 registros de acceso), con RUT y nombre enmascarados antes de salir de la EC2.
 # ============================================================
 import base64, configparser, datetime, glob, grp, hashlib, json, os, pwd, re, socket, subprocess, sys, time, urllib.error, urllib.request
 
@@ -185,7 +187,7 @@ def guardar(datos):
     inst = base64.b64encode(datos["instancia"].encode()).decode()
     sql = ("INSERT INTO estado_seguridad (instancia, contenido) "
            f"VALUES (CONVERT(FROM_BASE64('{inst}') USING utf8mb4), CONVERT(FROM_BASE64('{b64}') USING utf8mb4));")
-    r = subprocess.run(["mariadb", f"--defaults-extra-file={CNF}", "ti3062_13"], input=sql, text=True, capture_output=True)
+    r = subprocess.run(["mariadb", f"--defaults-extra-file={CNF}", "--default-character-set=utf8mb4", "ti3062_13"], input=sql, text=True, capture_output=True)
     if r.returncode != 0:
         raise RuntimeError("BD: " + r.stderr.strip())
 
@@ -194,7 +196,7 @@ def leer_bd13():
     """Ultima instantanea de bd-13 guardada en la BD (usuario api_13, solo SELECT)."""
     try:
         r = subprocess.run(
-            ["mariadb", f"--defaults-extra-file={CNF_AGENTE}", "--batch", "--raw", "--skip-column-names", "ti3062_13",
+            ["mariadb", f"--defaults-extra-file={CNF_AGENTE}", "--default-character-set=utf8mb4", "--batch", "--raw", "--skip-column-names", "ti3062_13",
              "-e", "SELECT contenido FROM estado_seguridad WHERE instancia = 'bd-13' ORDER BY id DESC LIMIT 1"],
             text=True, capture_output=True, timeout=15)
     except (OSError, subprocess.TimeoutExpired) as e:
@@ -210,8 +212,67 @@ def leer_bd13():
         return None
 
 
-def enviar(url, token, instancias):
-    cuerpo = json.dumps({"instancias": instancias}, ensure_ascii=False).encode()
+SQL_APP = """
+SELECT JSON_OBJECT(
+  'usuarios', (SELECT JSON_ARRAYAGG(JSON_OBJECT('rut', rut, 'nombre', nombre, 'carrera', carrera,
+               'creado', DATE_FORMAT(creado_en, '%Y-%m-%d %H:%i:%s')) ORDER BY id) FROM usuarios),
+  'registros', (SELECT JSON_ARRAYAGG(JSON_OBJECT('id', r.id, 'rut', u.rut, 'nombre', u.nombre,
+               'laboratorio', r.laboratorio, 'tipo', r.tipo,
+               'fecha', DATE_FORMAT(r.fecha_hora, '%Y-%m-%d %H:%i:%s')) ORDER BY r.id DESC)
+               FROM (SELECT * FROM registros_acceso ORDER BY id DESC LIMIT 50) r JOIN usuarios u ON u.id = r.usuario_id),
+  'totalUsuarios', (SELECT COUNT(*) FROM usuarios),
+  'totalRegistros', (SELECT COUNT(*) FROM registros_acceso),
+  'entradas', (SELECT COUNT(*) FROM registros_acceso WHERE tipo = 'entrada'),
+  'salidas', (SELECT COUNT(*) FROM registros_acceso WHERE tipo = 'salida'))
+"""
+
+
+def enmascarar_rut(rut):
+    rut = str(rut or "")
+    cuerpo, _, dv = rut.partition("-")
+    return ("*" * max(0, len(cuerpo) - 3)) + cuerpo[-3:] + (f"-{dv}" if dv else "")
+
+
+def enmascarar_nombre(nombre):
+    partes = str(nombre or "").split()
+    return " ".join(partes[:1] + [p[0] + "." for p in partes[1:]])
+
+
+def leer_app():
+    """Datos de la aplicacion del caso (api_13, solo SELECT). Minimizacion: RUT y nombre enmascarados."""
+    try:
+        r = subprocess.run(
+            ["mariadb", f"--defaults-extra-file={CNF_AGENTE}", "--default-character-set=utf8mb4", "--batch", "--raw", "--skip-column-names", "ti3062_13", "-e", SQL_APP],
+            text=True, capture_output=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        log(f"No se pudo leer la aplicacion: {e}")
+        return None
+    if r.returncode != 0 or not r.stdout.strip():
+        if r.stderr.strip():
+            log(f"No se pudo leer la aplicacion: {r.stderr.strip()}")
+        return None
+    try:
+        app = json.loads(r.stdout.strip())
+    except ValueError:
+        return None
+    for k in ("usuarios", "registros"):  # MariaDB puede devolver el arreglo como texto
+        if isinstance(app.get(k), str):
+            app[k] = json.loads(app[k])
+        app[k] = app.get(k) or []
+    for k in ("totalUsuarios", "totalRegistros", "entradas", "salidas"):
+        app[k] = int(app.get(k) or 0)
+    for x in app["usuarios"] + app["registros"]:
+        x["rut"] = enmascarar_rut(x.get("rut"))
+        x["nombre"] = enmascarar_nombre(x.get("nombre"))
+    app["recolectado"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    return app
+
+
+def enviar(url, token, instancias, aplicacion=None):
+    carga = {"instancias": instancias}
+    if aplicacion:
+        carga["aplicacion"] = aplicacion
+    cuerpo = json.dumps(carga, ensure_ascii=False).encode()
     req = urllib.request.Request(url, data=cuerpo, method="POST", headers={
         "Content-Type": "application/json", "Authorization": f"Bearer {token}",
         "User-Agent": "ti3062-13-agente/1.0"})
@@ -269,9 +330,10 @@ def agente():
                 bd = leer_bd13()
                 if bd:
                     lote.append(bd)
-                he = huella(*lote)
+                app = leer_app()
+                he = huella(*lote, app)
                 if he != h_envio or inicio - t_envio >= c["latido"]:
-                    estado = enviar(c["url"], c["token"], lote)
+                    estado = enviar(c["url"], c["token"], lote, app)
                     if he != h_envio:
                         log(f"Cambio detectado: enviado ({estado}) {', '.join(i['instancia'] for i in lote)}")
                     h_envio, t_envio = he, inicio
@@ -299,4 +361,6 @@ if __name__ == "__main__":
     c = config_agente()
     if c["url"]:
         lote = [datos] + ([bd] if (bd := leer_bd13()) else [])
-        print(f"Enviado a Cloudflare: HTTP {enviar(c['url'], c['token'], lote)} ({', '.join(i['instancia'] for i in lote)})")
+        app = leer_app()
+        extra = f" + aplicacion ({app['totalUsuarios']} usuarios, {app['totalRegistros']} registros)" if app else ""
+        print(f"Enviado a Cloudflare: HTTP {enviar(c['url'], c['token'], lote, app)} ({', '.join(i['instancia'] for i in lote)}{extra})")

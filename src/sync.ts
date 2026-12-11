@@ -19,10 +19,22 @@ export interface Instantanea {
   cron: { archivo: string; linea: string }[]
 }
 
+export interface DatosApp {
+  usuarios: { rut: string; nombre: string; carrera: string; creado: string }[]
+  registros: { id: number; rut: string; nombre: string; laboratorio: string; tipo: string; fecha: string }[]
+  totalUsuarios: number
+  totalRegistros: number
+  entradas: number
+  salidas: number
+  recolectado?: string
+  recibido?: string
+}
+
 export interface RespuestaSync {
   generado: string
   origen: string
   instancias: Instantanea[]
+  aplicacion?: DatosApp | null
 }
 
 const ROL_POR_GRUPO: Record<string, string> = {
@@ -66,12 +78,13 @@ export async function pedirEstado(): Promise<RespuestaSync> {
 }
 
 /** Huella del contenido (sin marcas de tiempo) para aplicar solo cuando el servidor cambió. */
-export const huellaEstado = (s: RespuestaSync) =>
-  JSON.stringify(
-    [...s.instancias]
-      .sort((a, b) => a.instancia.localeCompare(b.instancia))
-      .map(({ recolectado: _r, recibido: _x, ...resto }) => resto),
-  )
+export const huellaEstado = (s: RespuestaSync) => {
+  const { recolectado: _a, recibido: _b, ...app } = s.aplicacion ?? ({} as DatosApp)
+  return JSON.stringify([
+    [...s.instancias].sort((a, b) => a.instancia.localeCompare(b.instancia)).map(({ recolectado: _r, recibido: _x, ...resto }) => resto),
+    app,
+  ])
+}
 
 /** Segundos desde el último envío recibido. */
 export const antiguedad = (iso?: string) => (iso ? Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000)) : Infinity)
@@ -202,6 +215,14 @@ export function aplicarSync(p: Proyecto, s: RespuestaSync): { p: Proyecto; resum
     if (/bd/.test(n)) v(n, 'Respaldo programado (cron)', i.cron.map((c) => c.linea).find((l) => /dump|respaldo/.test(l)) ?? 'sin tarea', 'cron diario', i.cron.some((c) => /dump|respaldo/.test(c.linea)), 'CP-9')
   }
 
+  // ---- Aplicación del caso (datos en vivo de la BD de bd-13) ----
+  const app = s.aplicacion
+  const appRegistros: Row[] = app ? app.registros.map((r) => ({ _id: `ar${r.id}`, id: String(r.id), fecha: r.fecha, rut: r.rut, nombre: r.nombre, laboratorio: r.laboratorio, tipo: r.tipo })) : p.appRegistros
+  const appUsuarios: Row[] = app ? app.usuarios.map((u, n) => ({ _id: `au${n}`, rut: u.rut, nombre: u.nombre, carrera: u.carrera, creado: u.creado })) : p.appUsuarios
+  const appResumen = app
+    ? `${app.totalUsuarios} usuarios · ${app.totalRegistros} registros (${app.entradas} entradas, ${app.salidas} salidas)${app.registros[0] ? ` · último: ${app.registros[0].fecha} UTC` : ''}`
+    : (p.sync?.app ?? '')
+
   const ok = verificaciones.filter((x) => x.estado === 'Cumple').length
   const resumen = `${inst.length} instancias (${nombres.join(', ')}) · ${porUsuario.size} usuarios · ${firewall.length} reglas UFW · ${reglasAuditd.length} reglas auditd · ${ok}/${verificaciones.length} verificaciones cumplen`
   return {
@@ -213,7 +234,10 @@ export function aplicarSync(p: Proyecto, s: RespuestaSync): { p: Proyecto; resum
       configSsh,
       reglasAuditd,
       verificaciones,
+      appRegistros,
+      appUsuarios,
       sync: {
+        app: appResumen,
         fecha: s.generado,
         origen: s.origen,
         instancias: inst.map((i) => `${i.instancia} (${fechaCL(i.recolectado)})`).join(', '),

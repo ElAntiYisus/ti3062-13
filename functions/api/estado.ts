@@ -27,6 +27,7 @@ type Ctx = { request: Request; env: Env }
 const MAX_BYTES = 1_000_000
 const CREAR =
   'CREATE TABLE IF NOT EXISTS estado (instancia TEXT PRIMARY KEY, contenido TEXT NOT NULL, recolectado TEXT, recibido TEXT NOT NULL)'
+const CREAR_APP = 'CREATE TABLE IF NOT EXISTS aplicacion (id INTEGER PRIMARY KEY CHECK (id = 1), contenido TEXT NOT NULL, recibido TEXT NOT NULL)'
 
 const json = (status: number, cuerpo: unknown) =>
   new Response(JSON.stringify(cuerpo), {
@@ -64,7 +65,7 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
 
   const texto = await request.text()
   if (texto.length > MAX_BYTES) return json(413, { error: 'Carga demasiado grande' })
-  let datos: { instancias?: unknown }
+  let datos: { instancias?: unknown; aplicacion?: unknown }
   try {
     datos = JSON.parse(texto)
   } catch {
@@ -78,9 +79,17 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
   if (!validas.length || validas.length > 5) return json(400, { error: 'Se esperan entre 1 y 5 instancias válidas' })
 
   const ahora = new Date().toISOString()
-  await env.DB.prepare(CREAR).run()
-  await env.DB.batch(
-    validas.map((i) =>
+  await env.DB.batch([env.DB.prepare(CREAR), env.DB.prepare(CREAR_APP)])
+  const app = datos.aplicacion && typeof datos.aplicacion === 'object' && !Array.isArray(datos.aplicacion) ? datos.aplicacion : null
+  await env.DB.batch([
+    ...(app
+      ? [
+          env.DB.prepare(
+            'INSERT INTO aplicacion (id, contenido, recibido) VALUES (1, ?1, ?2) ON CONFLICT(id) DO UPDATE SET contenido = excluded.contenido, recibido = excluded.recibido',
+          ).bind(JSON.stringify(enmascarar(app)), ahora),
+        ]
+      : []),
+    ...validas.map((i) =>
       env
         .DB!.prepare(
           'INSERT INTO estado (instancia, contenido, recolectado, recibido) VALUES (?1, ?2, ?3, ?4) ' +
@@ -88,21 +97,25 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
         )
         .bind(i.instancia, JSON.stringify(enmascarar(i)), String(i.recolectado ?? ''), ahora),
     ),
-  )
-  return json(200, { ok: true, guardadas: validas.map((i) => i.instancia), recibido: ahora })
+  ])
+  return json(200, { ok: true, guardadas: validas.map((i) => i.instancia), aplicacion: !!app, recibido: ahora })
 }
 
 export const onRequestGet = async ({ env }: Ctx) => {
   if (!env.DB) return json(500, { error: 'Falta el binding D1 "DB" en Cloudflare Pages.' })
-  let filas: { contenido: string; recibido: string }[] = []
+  type Fila = { contenido: string; recibido: string }
+  let filas: Fila[] = []
+  let app: Fila | undefined
   try {
-    filas = (await env.DB.prepare('SELECT contenido, recibido FROM estado ORDER BY instancia DESC').all<{ contenido: string; recibido: string }>()).results
+    filas = (await env.DB.prepare('SELECT contenido, recibido FROM estado ORDER BY instancia DESC').all<Fila>()).results
+    app = (await env.DB.prepare('SELECT contenido, recibido FROM aplicacion WHERE id = 1').all<Fila>()).results[0]
   } catch {
-    filas = [] // la tabla se crea con el primer envío del agente
+    // las tablas se crean con el primer envío del agente
   }
   return json(200, {
     generado: new Date().toISOString(),
     origen: 'Agente EC2 (push cada 10 s) -> Cloudflare D1',
     instancias: filas.map((f) => ({ ...JSON.parse(f.contenido), recibido: f.recibido })),
+    aplicacion: app ? { ...JSON.parse(app.contenido), recibido: app.recibido } : null,
   })
 }

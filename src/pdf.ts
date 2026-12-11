@@ -343,13 +343,23 @@ export function generarPDF(p: Proyecto) {
   parrafo(p.disponibilidad.respaldo, { negrita: 'Respaldo automatizado' })
   parrafo(p.disponibilidad.restauracion, { negrita: 'Restauración probada' })
   parrafo(p.disponibilidad.snapshots, { negrita: 'Snapshots' })
-  h2('5.5 Bitácora de implementación')
+  h2('5.5 Aplicación del caso en funcionamiento')
+  if (p.appRegistros.length || p.appUsuarios.length) {
+    parrafo(
+      `Datos leídos en vivo desde la base ti3062_13 (bd-13) por el agente de web-13 y enviados a Cloudflare: ${p.sync?.app || '-'}. Por minimización de datos, el RUT y el nombre se enmascaran en la EC2 antes del envío; las fechas están en UTC.`,
+      { negrita: 'Control de acceso a laboratorio' },
+    )
+    if (p.appRegistros.length)
+      tabla(['N.°', 'Fecha y hora (UTC)', 'RUT', 'Nombre', 'Laboratorio', 'Tipo'], col(p.appRegistros.slice(0, 20), 'id', 'fecha', 'rut', 'nombre', 'laboratorio', 'tipo'))
+    if (p.appUsuarios.length) tabla(['RUT', 'Nombre', 'Carrera', 'Creado (UTC)'], col(p.appUsuarios, 'rut', 'nombre', 'carrera', 'creado'))
+  } else parrafo('Sin datos recibidos de la aplicación.')
+  h2('5.6 Bitácora de implementación')
   tabla(
     ['Fecha', 'Categoría', 'Configuración', 'Responsable', 'Ref.'],
     col(p.bitacora, 'fecha', 'categoria', 'configuracion', 'responsable', 'referencia'),
     { 0: { cellWidth: 19 }, 1: { cellWidth: 24 } },
   )
-  h2('5.6 Evidencias de implementación')
+  h2('5.7 Evidencias de implementación')
   const conImg = p.bitacora.filter((b) => b.imagen)
   if (!conImg.length) parrafo('Sin capturas adjuntas.')
   for (const b of conImg)

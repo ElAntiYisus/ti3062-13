@@ -101,6 +101,8 @@ export default function App() {
             <ListEditor ctx={ctx} k="configSsh" />
             <ListEditor ctx={ctx} k="reglasAuditd" />
             <ListEditor ctx={ctx} k="verificaciones" minimo="Calculada en cada sincronización a partir del estado real de web-13 y bd-13." />
+            <ListEditor ctx={ctx} k="appRegistros" minimo="Últimos 50 registros de la aplicación de control de acceso (tabla registros_acceso en bd-13), enviados por el agente de web-13. RUT y nombre se enmascaran antes de salir de la EC2." />
+            <ListEditor ctx={ctx} k="appUsuarios" minimo="Usuarios de la aplicación (tabla usuarios en bd-13), enmascarados." />
             <ObjForm ctx={ctx} k="disponibilidad" />
             <ListEditor ctx={ctx} k="bitacora" minimo="Cada configuración con fecha, responsable, comando, justificación y captura. No incluir llaves privadas, secretos MFA ni códigos QR." />
           </>
@@ -165,6 +167,7 @@ function Panel({ ctx, ir }: { ctx: Ctx; ir: (t: Tab) => void }) {
         <Kpi t={i.fallidas ? 'bad' : i.pendientes ? 'warn' : 'ok'} v={`${i.aprobadas}/${i.totalPruebas}`} l="Pruebas aprobadas" sub={`${i.fallidas} fallidas · ${i.pendientes} pendientes`} />
         <Kpi t={altos ? 'bad' : i.riesgos ? 'warn' : 'ok'} v={i.riesgos} l="Riesgos residuales" sub={`${altos} de nivel alto o crítico`} />
         <Kpi v={`${i.rf} / ${i.rnf}`} l="RF / RNF" />
+        <Kpi v={ctx.p.appRegistros.length ? (ctx.p.sync.app?.match(/(\d+) registros/)?.[1] ?? ctx.p.appRegistros.length) : '—'} l="Accesos en la aplicación" sub={ctx.p.sync.app ? ctx.p.sync.app.split(' · ')[0] : 'Sin datos de la EC2'} />
         <Kpi t={i.completadasSinEvidencia ? 'warn' : 'ok'} v={i.evidencias} l="Evidencias adjuntas" sub={`${i.completadasSinEvidencia} tareas completadas sin captura`} />
         <Kpi
           t={!i.totalVerif ? 'base' : i.verifCumple === i.totalVerif ? 'ok' : i.verifCumple / i.totalVerif >= 0.5 ? 'warn' : 'bad'}
@@ -477,7 +480,7 @@ function EstadoVivo({ ctx, vivo, consultar }: { ctx: Ctx; vivo: Vivo; consultar:
       </div>
       <p className="muted">
         El agente <code>agente-13</code> de web-13 recolecta la configuración cada 10 s (UFW, grupos, usuarios, sudoers, SSH, MFA, auditd, LUKS y cron), agrega el estado de bd-13
-        y lo envía a Cloudflare con un token. La EC2 no acepta conexiones entrantes para esto. Los módulos y el PDF se actualizan solos cuando algo cambia.
+        y los datos de la aplicación (usuarios y registros de acceso, enmascarados) y lo envía a Cloudflare con un token. La EC2 no acepta conexiones entrantes para esto. Los módulos y el PDF se actualizan solos cuando algo cambia.
       </p>
       {insts.length > 0 && (
         <div className="vivo">
@@ -499,6 +502,12 @@ function EstadoVivo({ ctx, vivo, consultar }: { ctx: Ctx; vivo: Vivo; consultar:
               </div>
             )
           })}
+        </div>
+      )}
+      {vivo.datos?.aplicacion && (
+        <div className="vivo-app">
+          <b>Aplicación del caso</b>
+          <span>{ctx.p.sync.app}</span>
         </div>
       )}
       {vivo.error && <p className="msg error">{vivo.error}</p>}

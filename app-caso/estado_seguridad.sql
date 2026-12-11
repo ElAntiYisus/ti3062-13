@@ -27,6 +27,9 @@ GRANT INSERT ON ti3062_13.estado_seguridad TO 'collector_13'@'localhost';
 -- Lector del agente de web-13 (lee el estado de bd-13 para enviarlo a Cloudflare): solo SELECT, solo desde web-13
 CREATE USER IF NOT EXISTS 'api_13'@'10.13.1.27' IDENTIFIED BY 'CAMBIAR_CLAVE_API';
 GRANT SELECT ON ti3062_13.estado_seguridad TO 'api_13'@'10.13.1.27';
+-- Lectura de la aplicacion del caso (solo SELECT) para mostrarla en vivo
+GRANT SELECT ON ti3062_13.usuarios TO 'api_13'@'10.13.1.27';
+GRANT SELECT ON ti3062_13.registros_acceso TO 'api_13'@'10.13.1.27';
 
 FLUSH PRIVILEGES;
 

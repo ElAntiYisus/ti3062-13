@@ -155,3 +155,5 @@ code { background: var(--negro-3); color: var(--amarillo); padding: 1px 5px; bor
 .vivo-i.bad .vivo-dot { background: var(--rojo); }
 .vivo-i.ok { border-color: var(--verde-oscuro-2); }
 @keyframes latido { 50% { opacity: .35; } }
+.vivo-app { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--negro); border: 1px solid var(--borde); border-left: 3px solid var(--amarillo); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; }
+.vivo-app b { color: var(--amarillo); }

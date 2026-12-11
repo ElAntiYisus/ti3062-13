@@ -60,6 +60,13 @@ export const MENU: { categoria: string; items: Item[] }[] = [
     ],
   },
   {
+    categoria: 'Aplicación del caso',
+    items: [
+      { tab: 'impl', ancla: 'appRegistros', label: 'Registros de acceso', lista: 'appRegistros' },
+      { tab: 'impl', ancla: 'appUsuarios', label: 'Usuarios de la app', lista: 'appUsuarios' },
+    ],
+  },
+  {
     categoria: 'Validación y cierre',
     items: [
       { tab: 'valid', ancla: 'pruebas', label: 'Pruebas', lista: 'pruebas' },

@@ -9,11 +9,13 @@ web-13 · agente-13 (cada 10 s) ◀───────────────
 Cloudflare Pages Function /api/estado ── valida token ──▶ Cloudflare D1 (último estado)
         │ GET
         ▼
-Interfaz web: "Estado en vivo (EC2)" → módulos Usuarios y grupos, UFW, SSH, auditd, Verificación → PDF
+Interfaz web: "Estado en vivo (EC2)" → módulos Usuarios y grupos, UFW, SSH, auditd, Verificación
+               y "Aplicación del caso" (usuarios y registros de acceso) → PDF
 ```
 
 - La EC2 **envía** su estado; no acepta conexiones entrantes para esto (no hay API en web-13).
 - bd-13 no tiene salida a internet: su agente guarda en la BD y el agente de web-13 lo incluye en el envío.
+- web-13 también envía los datos de la aplicación (`usuarios` y últimos 50 `registros_acceso`), con RUT y nombre enmascarados en la EC2 (`*****111-1`, `test t.`).
 - Solo se envía cuando el estado cambia, más un latido cada 60 s (indicador "En línea").
 - No se recolectan contraseñas, hashes, llaves ni secretos TOTP. Las IP públicas se enmascaran al recibir.
 - D1 guarda el último estado: la página lo muestra aunque el laboratorio esté apagado.
@@ -59,6 +61,9 @@ journalctl -u agente-13 -n 20 --no-pager
 ## 4. bd-13
 
 ```bash
+# permiso de solo lectura sobre las tablas de la aplicación para el agente
+sudo mariadb -e "GRANT SELECT ON ti3062_13.usuarios TO 'api_13'@'10.13.1.27'; GRANT SELECT ON ti3062_13.registros_acceso TO 'api_13'@'10.13.1.27'; FLUSH PRIVILEGES;"
+
 sudo rm -f /etc/cron.d/recolectar-13
 sudo install -m 750 /tmp/recolectar-13.py /usr/local/sbin/recolectar-13.py
 sudo install -m 644 /tmp/agente-13.service /etc/systemd/system/agente-13.service
