@@ -6,7 +6,7 @@ import { ListEditor, ObjForm, type Ctx } from './components'
 import { generarPDF } from './pdf'
 import { CAPAS } from './schema'
 import { MENU, Sidebar, type Destino, type Tab } from './menu'
-import { aplicarSync, fechaCL, pedirSync } from './sync'
+import { antiguedad, aplicarSync, fechaCL, huellaEstado, pedirEstado, type RespuestaSync } from './sync'
 
 /** Tono semántico de la paleta según el valor mostrado. */
 export function tono(v: string): 'ok' | 'warn' | 'bad' | 'base' {
@@ -53,6 +53,8 @@ export default function App() {
       return next
     })
 
+  const { vivo, consultar } = useEstadoVivo(!!p, setP)
+
   if (!p) return <div className="loading">Cargando proyecto…</div>
   const ctx: Ctx = { p, setP }
 
@@ -91,7 +93,7 @@ export default function App() {
         {tab === 'nist' && <Nist ctx={ctx} />}
         {tab === 'impl' && (
           <>
-            <SyncAws ctx={ctx} />
+            <EstadoVivo ctx={ctx} vivo={vivo} consultar={consultar} />
             <ListEditor ctx={ctx} k="infraestructura" />
             <ListEditor ctx={ctx} k="securityGroups" />
             <ListEditor ctx={ctx} k="identidades" minimo="Se llena al sincronizar desde AWS (usuarios de los grupos _13, directorios, sudoers y métodos SSH). También puedes editarlo a mano." />
@@ -168,7 +170,7 @@ function Panel({ ctx, ir }: { ctx: Ctx; ir: (t: Tab) => void }) {
           t={!i.totalVerif ? 'base' : i.verifCumple === i.totalVerif ? 'ok' : i.verifCumple / i.totalVerif >= 0.5 ? 'warn' : 'bad'}
           v={i.totalVerif ? `${i.verifCumple}/${i.totalVerif}` : '—'}
           l="Endurecimiento verificado"
-          sub={i.ultimaSync ? `Sync AWS: ${fechaCL(i.ultimaSync)}` : 'Sin sincronizar con AWS'}
+          sub={i.ultimaSync ? `Estado EC2: ${fechaCL(i.ultimaSync)}` : 'Sin datos de la EC2'}
         />
       </section>
       <div className="progress">
@@ -408,67 +410,103 @@ function Documento({ ctx }: { ctx: Ctx }) {
   )
 }
 
-function SyncAws({ ctx }: { ctx: Ctx }) {
-  const [clave, setClave] = useState(() => {
-    try {
-      return sessionStorage.getItem('ti3062-13:sync') ?? ''
-    } catch {
-      return ''
-    }
-  })
-  const [estado, setEstado] = useState<{ tipo: 'ok' | 'error' | 'cargando'; texto: string } | null>(null)
-  const s = ctx.p.sync
+interface Vivo {
+  datos: RespuestaSync | null
+  error: string
+  consultado: string
+  aplicado: string
+}
 
-  const sincronizar = async () => {
-    setEstado({ tipo: 'cargando', texto: 'Consultando web-13 y bd-13…' })
+/** Consulta cada 10 s el último estado que la EC2 envió a Cloudflare y lo aplica al proyecto cuando cambia. */
+function useEstadoVivo(listo: boolean, setP: Ctx['setP']) {
+  const [vivo, setVivo] = useState<Vivo>({ datos: null, error: '', consultado: '', aplicado: '' })
+  const setPRef = useRef(setP)
+  setPRef.current = setP
+  const huella = useRef('')
+
+  const consultar = useRef(async () => {
+    const ahora = () => new Date().toISOString()
     try {
-      const datos = await pedirSync(clave)
-      try {
-        sessionStorage.setItem('ti3062-13:sync', clave)
-      } catch {
-        /* sin sessionStorage */
+      const d = await pedirEstado()
+      let aplicado = ''
+      if (d.instancias.length) {
+        const h = huellaEstado(d)
+        if (h !== huella.current) {
+          huella.current = h
+          setPRef.current((p) => aplicarSync(p, d).p)
+          aplicado = ahora()
+        }
       }
-      let resumen = ''
-      ctx.setP((p) => {
-        const r = aplicarSync(p, datos)
-        resumen = r.resumen
-        return r.p
-      })
-      setEstado({ tipo: 'ok', texto: `Sincronizado: ${resumen || 'datos actualizados'}. Exporta el JSON para dejarlo en el repositorio.` })
+      setVivo((v) => ({
+        datos: d,
+        error: d.instancias.length ? '' : 'Aún no llegan datos: inicia agente-13 en web-13 (y en bd-13).',
+        consultado: ahora(),
+        aplicado: aplicado || v.aplicado,
+      }))
     } catch (e) {
-      setEstado({ tipo: 'error', texto: (e as Error).message })
+      setVivo((v) => ({ ...v, error: (e as Error).message, consultado: ahora() }))
     }
-  }
+  }).current
+
+  useEffect(() => {
+    if (!listo) return
+    consultar()
+    const id = window.setInterval(() => document.visibilityState === 'visible' && consultar(), 10000)
+    return () => window.clearInterval(id)
+  }, [listo, consultar])
+
+  return { vivo, consultar }
+}
+
+function EstadoVivo({ ctx, vivo, consultar }: { ctx: Ctx; vivo: Vivo; consultar: () => void }) {
+  const [, tic] = useState(0)
+  useEffect(() => {
+    const id = window.setInterval(() => tic((n) => n + 1), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+  const insts = vivo.datos?.instancias ?? []
+  const s = ctx.p.sync
 
   return (
     <section className="card sync" id="sync">
       <div className="card-head">
-        <h3>Sincronizar desde AWS</h3>
-        {s.fecha && <span className="badge cumple">Última: {fechaCL(s.fecha)}</span>}
-      </div>
-      <p className="muted">
-        Lee el último estado guardado por el recolector en <code>ti3062_13.estado_seguridad</code> (UFW, grupos, usuarios, sudoers, SSH, MFA, auditd, LUKS y cron) a través de la API de
-        solo lectura de web-13, y actualiza los módulos y el PDF. Lo sincronizado queda guardado aunque el laboratorio se apague.
-      </p>
-      <div className="row-actions">
-        <input
-          type="password"
-          className="search"
-          placeholder="Clave de sincronización"
-          value={clave}
-          onChange={(e) => setClave(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && clave && sincronizar()}
-        />
-        <button className="btn" disabled={!clave || estado?.tipo === 'cargando'} onClick={sincronizar}>
-          {estado?.tipo === 'cargando' ? 'Sincronizando…' : 'Sincronizar'}
+        <h3>Estado en vivo desde EC2</h3>
+        <button className="btn small ghost" onClick={consultar}>
+          Actualizar ahora
         </button>
       </div>
-      {estado && <p className={'msg ' + estado.tipo}>{estado.texto}</p>}
-      {s.instancias && (
-        <p className="muted">
-          Instancias: {s.instancias} · {s.resumen}
-        </p>
+      <p className="muted">
+        El agente <code>agente-13</code> de web-13 recolecta la configuración cada 10 s (UFW, grupos, usuarios, sudoers, SSH, MFA, auditd, LUKS y cron), agrega el estado de bd-13
+        y lo envía a Cloudflare con un token. La EC2 no acepta conexiones entrantes para esto. Los módulos y el PDF se actualizan solos cuando algo cambia.
+      </p>
+      {insts.length > 0 && (
+        <div className="vivo">
+          {insts.map((i) => {
+            const seg = antiguedad(i.recibido)
+            const t = seg <= 30 ? 'ok' : seg <= 120 ? 'warn' : 'bad'
+            return (
+              <div key={i.instancia} className={'vivo-i ' + t}>
+                <span className="vivo-dot" />
+                <div>
+                  <b>{i.instancia}</b>
+                  <small>
+                    {t === 'bad' ? 'Sin señal' : 'En línea'} · último envío hace {seg < 120 ? `${seg} s` : `${Math.round(seg / 60)} min`}
+                  </small>
+                  <small>
+                    UFW {i.ufw.estado} · {i.grupos.filter((g) => g.miembros.length).length} grupos de rol · {i.auditd.reglas.length} reglas auditd
+                  </small>
+                </div>
+              </div>
+            )
+          })}
+        </div>
       )}
+      {vivo.error && <p className="msg error">{vivo.error}</p>}
+      <p className="muted">
+        {vivo.consultado && `Consultado: ${fechaCL(vivo.consultado)}`}
+        {vivo.aplicado && ` · Aplicado al proyecto: ${fechaCL(vivo.aplicado)}`}
+        {s.resumen && ` · ${s.resumen}`}
+      </p>
     </section>
   )
 }

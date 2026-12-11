@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
 # ============================================================
 # TI3062 - Proyecto Integrador | N.° de lista 13
-# Recolector del estado de seguridad de la instancia (web-13 / bd-13)
+# Agente de estado de seguridad (web-13 / bd-13) - modelo PUSH
 # Lee UFW, grupos, usuarios, areas, sudoers, sshd efectivo, MFA,
-# auditd, LUKS y cron, y guarda una instantanea JSON en la tabla
-# ti3062_13.estado_seguridad (usuario collector_13, solo INSERT).
-# No recolecta contrasenas, hashes, llaves ni secretos TOTP.
+# auditd, LUKS y cron. No lee contrasenas, hashes, llaves ni secretos TOTP.
 #
-# Uso:  sudo /usr/local/sbin/recolectar-13.py           (guarda en la BD)
-#       sudo /usr/local/sbin/recolectar-13.py --mostrar  (solo imprime el JSON)
-# Credenciales: /etc/ti3062/collector.ini (600 root:root), formato [client]
+#  web-13: cada 10 s recolecta, agrega el ultimo estado de bd-13 (leido de la BD)
+#          y lo ENVIA por HTTPS a Cloudflare (/api/estado) con un token.
+#          La instancia no abre puertos ni acepta conexiones para esto.
+#  bd-13 : no tiene salida a internet; cada 10 s recolecta y, si cambio,
+#          guarda la instantanea en ti3062_13.estado_seguridad.
+#  Solo se envia/guarda cuando el estado cambia, o como latido cada 60 s.
+#
+# Uso:  sudo recolectar-13.py --mostrar   (imprime el JSON, no guarda)
+#       sudo recolectar-13.py             (una instantanea: guarda en BD y envia si hay URL)
+#       sudo recolectar-13.py --agente    (ciclo continuo; lo usa agente-13.service)
+# Archivos (600 root:root):
+#   /etc/ti3062/collector.ini  [client] usuario collector_13 (solo INSERT)
+#   /etc/ti3062/agente.ini     [agente] url, token, intervalo, latido   (solo web-13)
+#                              [client] usuario api_13 (solo SELECT) para leer bd-13
 # ============================================================
-import base64, datetime, glob, grp, json, os, pwd, re, socket, subprocess, sys
+import base64, configparser, datetime, glob, grp, hashlib, json, os, pwd, re, socket, subprocess, sys, time, urllib.error, urllib.request
 
 SUFIJO = "_13"
 CNF = "/etc/ti3062/collector.ini"
+CNF_AGENTE = "/etc/ti3062/agente.ini"
 SSHD_CLAVES = [
     "permitrootlogin", "passwordauthentication", "pubkeyauthentication",
     "kbdinteractiveauthentication", "authenticationmethods", "maxauthtries",
@@ -177,15 +187,116 @@ def guardar(datos):
            f"VALUES (CONVERT(FROM_BASE64('{inst}') USING utf8mb4), CONVERT(FROM_BASE64('{b64}') USING utf8mb4));")
     r = subprocess.run(["mariadb", f"--defaults-extra-file={CNF}", "ti3062_13"], input=sql, text=True, capture_output=True)
     if r.returncode != 0:
-        sys.exit("Error al guardar en la BD: " + r.stderr.strip())
+        raise RuntimeError("BD: " + r.stderr.strip())
+
+
+def leer_bd13():
+    """Ultima instantanea de bd-13 guardada en la BD (usuario api_13, solo SELECT)."""
+    try:
+        r = subprocess.run(
+            ["mariadb", f"--defaults-extra-file={CNF_AGENTE}", "--batch", "--raw", "--skip-column-names", "ti3062_13",
+             "-e", "SELECT contenido FROM estado_seguridad WHERE instancia = 'bd-13' ORDER BY id DESC LIMIT 1"],
+            text=True, capture_output=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        log(f"No se pudo leer bd-13 desde la BD: {e}")
+        return None
+    if r.returncode != 0 or not r.stdout.strip():
+        if r.stderr.strip():
+            log(f"No se pudo leer bd-13 desde la BD: {r.stderr.strip()}")
+        return None
+    try:
+        return json.loads(r.stdout.strip())
+    except ValueError:
+        return None
+
+
+def enviar(url, token, instancias):
+    cuerpo = json.dumps({"instancias": instancias}, ensure_ascii=False).encode()
+    req = urllib.request.Request(url, data=cuerpo, method="POST", headers={
+        "Content-Type": "application/json", "Authorization": f"Bearer {token}",
+        "User-Agent": "ti3062-13-agente/1.0"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return r.status
+
+
+def huella(*instantaneas):
+    """Resumen del estado sin la marca de tiempo, para detectar cambios."""
+    limpio = [{k: v for k, v in (i or {}).items() if k != "recolectado"} for i in instantaneas]
+    return hashlib.sha256(json.dumps(limpio, sort_keys=True).encode()).hexdigest()
+
+
+def config_agente():
+    cfg = configparser.RawConfigParser()
+    cfg.read(CNF_AGENTE)
+    sec = cfg["agente"] if cfg.has_section("agente") else {}
+    return {
+        "url": sec.get("url", "").strip(), "token": sec.get("token", "").strip(),
+        "intervalo": max(5, int(sec.get("intervalo", "10"))), "latido": max(10, int(sec.get("latido", "60"))),
+    }
+
+
+_ultimos_logs = {}
+
+
+def log(msg):
+    # No repite un mismo mensaje mas de una vez cada 5 minutos (evita llenar el journal cada 10 s)
+    ahora = time.monotonic()
+    if ahora - _ultimos_logs.get(msg, -1e9) < 300:
+        return
+    _ultimos_logs[msg] = ahora
+    print(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} {msg}", flush=True)
+
+
+def agente():
+    c = config_agente()
+    modo = f"envio a {c['url']}" if c["url"] else "solo BD (sin URL de envio)"
+    log(f"Agente iniciado en {socket.gethostname()}: cada {c['intervalo']} s, latido {c['latido']} s, {modo}")
+    h_bd = h_envio = None
+    t_bd = t_envio = 0.0
+    while True:
+        inicio = time.monotonic()
+        try:
+            datos = instantanea()
+            h = huella(datos)
+            if h != h_bd or inicio - t_bd >= c["latido"]:
+                try:
+                    guardar(datos)
+                    h_bd, t_bd = h, inicio
+                except Exception as e:  # sin BD el agente sigue enviando
+                    log(f"No se guardo en la BD: {e}")
+            if c["url"]:
+                lote = [datos]
+                bd = leer_bd13()
+                if bd:
+                    lote.append(bd)
+                he = huella(*lote)
+                if he != h_envio or inicio - t_envio >= c["latido"]:
+                    estado = enviar(c["url"], c["token"], lote)
+                    if he != h_envio:
+                        log(f"Cambio detectado: enviado ({estado}) {', '.join(i['instancia'] for i in lote)}")
+                    h_envio, t_envio = he, inicio
+        except urllib.error.HTTPError as e:
+            log(f"Cloudflare respondio {e.code}: {e.read()[:200].decode(errors='replace')}")
+        except Exception as e:
+            log(f"Error: {e}")
+        time.sleep(max(1.0, c["intervalo"] - (time.monotonic() - inicio)))
 
 
 if __name__ == "__main__":
     if os.geteuid() != 0:
         sys.exit("Ejecutar con sudo (se necesita leer ufw, sudoers y auditd).")
+    if "--agente" in sys.argv:
+        agente()
     datos = instantanea()
     if "--mostrar" in sys.argv:
         print(json.dumps(datos, ensure_ascii=False, indent=2))
-    else:
+        sys.exit(0)
+    try:
         guardar(datos)
-        print(f"Instantanea de {datos['instancia']} guardada ({datos['recolectado']}).")
+        print(f"Instantanea de {datos['instancia']} guardada en la BD ({datos['recolectado']}).")
+    except Exception as e:
+        print(f"No se guardo en la BD: {e}")
+    c = config_agente()
+    if c["url"]:
+        lote = [datos] + ([bd] if (bd := leer_bd13()) else [])
+        print(f"Enviado a Cloudflare: HTTP {enviar(c['url'], c['token'], lote)} ({', '.join(i['instancia'] for i in lote)})")

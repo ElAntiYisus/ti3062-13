@@ -47,7 +47,7 @@ export const MENU: { categoria: string; items: Item[] }[] = [
   {
     categoria: 'Implementación',
     items: [
-      { tab: 'impl', ancla: 'sync', label: 'Sincronizar desde AWS' },
+      { tab: 'impl', ancla: 'sync', label: 'Estado en vivo (EC2)' },
       { tab: 'impl', ancla: 'infraestructura', label: 'Topología y direccionamiento', lista: 'infraestructura' },
       { tab: 'impl', ancla: 'securityGroups', label: 'Security Groups', lista: 'securityGroups' },
       { tab: 'impl', ancla: 'identidades', label: 'Usuarios y grupos', lista: 'identidades' },

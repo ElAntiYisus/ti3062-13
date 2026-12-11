@@ -308,7 +308,7 @@ export function generarPDF(p: Proyecto) {
     )
   if (p.sync?.fecha)
     parrafo(
-      `Las tablas de esta sección se obtuvieron automáticamente de las instancias: el recolector recolectar-13.py lee el sistema operativo y guarda cada instantánea en ti3062_13.estado_seguridad (bd-13); el sistema la consulta mediante la API de solo lectura de web-13. Última sincronización: ${new Date(p.sync.fecha).toLocaleString('es-CL')} (hora de Chile); instantáneas: ${p.sync.instancias || '-'}.`,
+      `Las tablas de esta sección se obtuvieron automáticamente de las instancias mediante un modelo push: el agente agente-13 (recolectar-13.py) de web-13 lee el sistema operativo cada 10 s, agrega el estado de bd-13 (que su propio agente guarda en ti3062_13.estado_seguridad, ya que bd-13 no tiene salida a internet) y lo envía por HTTPS a una función de Cloudflare que valida un token y guarda el último estado en Cloudflare D1. La EC2 no acepta conexiones entrantes para este flujo. Estado aplicado: ${new Date(p.sync.fecha).toLocaleString('es-CL')} (hora de Chile); instantáneas: ${p.sync.instancias || '-'}.`,
       { negrita: 'Origen de los datos' },
     )
   if (p.firewall.length) {

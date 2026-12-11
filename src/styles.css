@@ -144,3 +144,14 @@ code { background: var(--negro-3); color: var(--amarillo); padding: 1px 5px; bor
 .card.sync .search { width: 240px; }
 .msg.ok { color: var(--verde); } .msg.error { color: var(--rojo); } .msg.cargando { color: var(--amarillo); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Estado en vivo */
+.vivo { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.vivo-i { display: flex; gap: 10px; align-items: flex-start; background: var(--negro); border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; }
+.vivo-i small { display: block; color: var(--muted); font-size: 12px; }
+.vivo-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; background: var(--muted); }
+.vivo-i.ok .vivo-dot { background: var(--verde); box-shadow: 0 0 8px var(--verde); animation: latido 2s infinite; }
+.vivo-i.warn .vivo-dot { background: var(--amarillo); }
+.vivo-i.bad .vivo-dot { background: var(--rojo); }
+.vivo-i.ok { border-color: var(--verde-oscuro-2); }
+@keyframes latido { 50% { opacity: .35; } }

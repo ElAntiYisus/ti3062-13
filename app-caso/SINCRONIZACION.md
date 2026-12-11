@@ -1,127 +1,87 @@
-# Sincronización AWS → sistema de gestión (TI3062-13)
+# Estado en vivo EC2 → Cloudflare (modelo push) · TI3062-13
 
 ```
-recolectar-13.py (web-13 y bd-13, cron cada hora)
-        │ INSERT (collector_13, solo INSERT)
+bd-13 · agente-13 (cada 10 s) ──INSERT si cambió──▶ ti3062_13.estado_seguridad
+                                                          │ SELECT (api_13)
+web-13 · agente-13 (cada 10 s) ◀──────────────────────────┘
+        │ HTTPS POST + token (solo salida, sin puertos entrantes)
         ▼
-bd-13 · ti3062_13.estado_seguridad
-        │ SELECT (api_13, solo SELECT)
+Cloudflare Pages Function /api/estado ── valida token ──▶ Cloudflare D1 (último estado)
+        │ GET
         ▼
-web-13 · /api/estado.php  (HTTPS Let's Encrypt + X-Api-Token)
-        │
-        ▼
-Cloudflare Pages Function /api/sync  (valida SYNC_KEY; guarda AWS_API_TOKEN)
-        │
-        ▼
-Página ti3062-13 → módulos Usuarios y grupos, UFW, SSH, auditd, Verificación → PDF
+Interfaz web: "Estado en vivo (EC2)" → módulos Usuarios y grupos, UFW, SSH, auditd, Verificación → PDF
 ```
 
-Lo sincronizado queda guardado en el navegador y, al exportarlo, en `data/proyecto-13.json`, así el PDF funciona aunque el laboratorio esté apagado.
-El recolector **no** lee contraseñas, hashes, llaves privadas ni secretos TOTP. Las IP públicas se enmascaran al sincronizar.
+- La EC2 **envía** su estado; no acepta conexiones entrantes para esto (no hay API en web-13).
+- bd-13 no tiene salida a internet: su agente guarda en la BD y el agente de web-13 lo incluye en el envío.
+- Solo se envía cuando el estado cambia, más un latido cada 60 s (indicador "En línea").
+- No se recolectan contraseñas, hashes, llaves ni secretos TOTP. Las IP públicas se enmascaran al recibir.
+- D1 guarda el último estado: la página lo muestra aunque el laboratorio esté apagado.
 
-> Ninguna contraseña ni token de esta guía se sube a GitHub. Reemplaza cada `CAMBIAR_…`.
+> Ningún token ni contraseña se sube a GitHub.
 
-## 1. Copiar los archivos a las instancias (desde tu PC, carpeta del repo)
+## 1. Cloudflare
+
+1. **Crear la base D1:** *Storage & Databases → D1 SQL Database → Create* → nombre `ti3062-13`. (La tabla la crea la función sola.)
+2. **Vincularla al proyecto:** *Workers & Pages → ti3062-13 → Settings → Bindings → Add → D1 database* → Variable name `DB`, base `ti3062-13`.
+3. **Token de ingesta:** *Settings → Variables and secrets → Add* → tipo **Secret**, nombre `INGEST_TOKEN`, valor = `openssl rand -hex 32` (generado en web-13, ver paso 3).
+4. Borrar las variables antiguas `SYNC_KEY`, `AWS_API_URL` y `AWS_API_TOKEN` si existen.
+5. Hacer `git push` (o *Retry deployment*) para que tome el binding y el secreto.
+
+## 2. Copiar archivos (PowerShell, carpeta `ti3062-13`)
+
+```powershell
+scp -i ..\key-13.pem app-caso\recolector\recolectar-13.py app-caso\recolector\agente-13.service ubuntu@184.194.130.170:/tmp/
+scp -i ..\key-13.pem -o ProxyCommand="ssh -i ..\key-13.pem -W %h:%p ubuntu@184.194.130.170" app-caso\recolector\recolectar-13.py app-caso\recolector\agente-13.service app-caso\recolector\recolectar-13.cron ubuntu@10.13.2.121:/tmp/
+```
+
+## 3. web-13
 
 ```bash
-# web-13
-scp -i key-13.pem app-caso/recolector/* app-caso/api/estado.php ubuntu@184.194.130.170:/tmp/
-# bd-13 (a través de web-13)
-scp -i key-13.pem -o ProxyCommand="ssh -i key-13.pem -W %h:%p ubuntu@184.194.130.170" \
-    app-caso/recolector/* app-caso/estado_seguridad.sql ubuntu@10.13.2.121:/tmp/
+# quitar la API anterior (ya no se aceptan conexiones para esto)
+sudo rm -rf /var/www/html/api /etc/ti3062/api.ini /etc/cron.d/recolectar-13
+
+sudo install -m 750 /tmp/recolectar-13.py /usr/local/sbin/recolectar-13.py
+openssl rand -hex 32        # este valor va en INGEST_TOKEN (Cloudflare) y en agente.ini
+read -s -p "Token de ingesta: " TOK; echo
+read -s -p "Clave de api_13: " C3; echo
+printf '[agente]\nurl = https://ti3062-13-2ig.pages.dev/api/estado\ntoken = %s\nintervalo = 10\nlatido = 60\n\n[client]\nhost = 10.13.2.121\nuser = api_13\npassword = %s\n' "$TOK" "$C3" \
+  | sudo tee /etc/ti3062/agente.ini >/dev/null
+sudo chmod 600 /etc/ti3062/agente.ini && sudo chown root:root /etc/ti3062/agente.ini
+
+sudo recolectar-13.py                       # prueba: guarda en BD y envía una vez (debe decir HTTP 200)
+sudo install -m 644 /tmp/agente-13.service /etc/systemd/system/agente-13.service
+sudo systemctl daemon-reload && sudo systemctl enable --now agente-13
+systemctl status agente-13 --no-pager
+journalctl -u agente-13 -n 20 --no-pager
 ```
 
-## 2. bd-13: tabla y usuarios de BD
+## 4. bd-13
 
 ```bash
-nano /tmp/estado_seguridad.sql          # cambia las 3 contraseñas
-sudo mariadb < /tmp/estado_seguridad.sql
-shred -u /tmp/estado_seguridad.sql      # no dejar el archivo con contraseñas
+sudo rm -f /etc/cron.d/recolectar-13
+sudo install -m 750 /tmp/recolectar-13.py /usr/local/sbin/recolectar-13.py
+sudo install -m 644 /tmp/agente-13.service /etc/systemd/system/agente-13.service
+sudo install -m 644 /tmp/recolectar-13.cron /etc/cron.d/recolectar-13     # limpieza: conserva 1 día de historial
+sudo systemctl daemon-reload && sudo systemctl enable --now agente-13
+journalctl -u agente-13 -n 10 --no-pager
 ```
 
-## 3. Recolector (en web-13 y en bd-13)
+bd-13 no lleva `agente.ini`: sin URL, su agente solo guarda en la BD (usa `/etc/ti3062/collector.ini`).
 
-```bash
-sudo install -m 750 -o root -g root /tmp/recolectar-13.py /usr/local/sbin/recolectar-13.py
-sudo mkdir -p /etc/ti3062
-sudo nano /etc/ti3062/collector.ini
-```
+## 5. Uso
 
-Contenido de `collector.ini`:
+- Página → *Implementación → Estado en vivo (EC2)*: muestra web-13 y bd-13 "En línea" y aplica los cambios automáticamente.
+- Prueba en vivo: en web-13 `sudo groupadd prueba_13` → en ≤ 10 s aparece en la página → `sudo groupdel prueba_13`.
+- Para dejarlo en el repositorio: *Entrega → Exportar JSON* → reemplazar `data/proyecto-13.json` → commit y push.
 
-| web-13 | bd-13 |
-|---|---|
-| `[client]`<br>`host=10.13.2.121`<br>`user=collector_13`<br>`password=CAMBIAR_CLAVE_COLLECTOR_WEB` | `[client]`<br>`user=collector_13`<br>`password=CAMBIAR_CLAVE_COLLECTOR_BD` |
-
-```bash
-sudo chmod 600 /etc/ti3062/collector.ini && sudo chown root:root /etc/ti3062/collector.ini
-sudo recolectar-13.py --mostrar | head -40     # revisa lo que se va a guardar
-sudo recolectar-13.py                          # guarda la instantánea en la BD
-sudo install -m 644 /tmp/recolectar-13.cron /etc/cron.d/recolectar-13   # cada hora
-```
-
-Ejecuta `sudo recolectar-13.py` cada vez que cambies usuarios, grupos, sudoers, sshd, UFW o auditd (o espera al cron).
-
-## 4. web-13: API de solo lectura
-
-```bash
-sudo mkdir -p /var/www/html/api
-sudo install -m 644 /tmp/estado.php /var/www/html/api/estado.php
-openssl rand -hex 32                           # genera el token; cópialo
-sudo nano /etc/ti3062/api.ini
-```
-
-```ini
-host = 10.13.2.121
-dbname = ti3062_13
-user = api_13
-pass = CAMBIAR_CLAVE_API
-token = PEGAR_TOKEN_GENERADO
-```
-
-```bash
-sudo chown root:www-data /etc/ti3062/api.ini && sudo chmod 640 /etc/ti3062/api.ini
-curl -sk -H "X-Api-Token: PEGAR_TOKEN_GENERADO" https://localhost/api/estado.php | head -c 300; echo
-curl -sk -o /dev/null -w "%{http_code}\n" https://localhost/api/estado.php    # sin token → 401
-```
-
-## 5. web-13: certificado HTTPS válido (Let's Encrypt)
-
-Cloudflare no acepta el certificado autofirmado. Se usa el nombre `184-194-130-170.sslip.io`, que resuelve a la IP elástica.
-Requiere el puerto 80 abierto (Security Group y UFW).
-
-```bash
-sudo apt install -y certbot python3-certbot-apache
-sudo certbot --apache -d 184-194-130-170.sslip.io -m patricksantibanez1@gmail.com --agree-tos --no-eff-email
-# desde tu PC:
-curl -s -H "X-Api-Token: PEGAR_TOKEN_GENERADO" https://184-194-130-170.sslip.io/api/estado.php | head -c 200
-```
-
-## 6. Cloudflare Pages: variables
-
-*Workers & Pages → ti3062-13 → Settings → Variables and Secrets* (entorno Production, tipo **Secret**):
-
-| Variable | Valor |
-|---|---|
-| `SYNC_KEY` | Una clave que eliges tú (la escribes en la página para sincronizar) |
-| `AWS_API_URL` | `https://184-194-130-170.sslip.io/api/estado.php` |
-| `AWS_API_TOKEN` | El mismo token de `api.ini` |
-
-Luego vuelve a desplegar (nuevo commit o *Retry deployment*).
-
-## 7. Uso
-
-1. En la página: *Implementación → Sincronizar desde AWS*, escribe la `SYNC_KEY` y presiona **Sincronizar**.
-2. Revisa Usuarios y grupos, Firewall UFW, Configuración SSH, Reglas auditd y Verificación automática.
-3. *Entrega → Datos JSON → Exportar JSON*, reemplaza `data/proyecto-13.json`, commit y push.
-
-## Controles aplicados a la integración
+## Controles aplicados
 
 | Medida | Control |
 |---|---|
-| Usuarios de BD separados: `collector_13` solo INSERT, `api_13` solo SELECT, ambos limitados a una tabla y a un host | AC-6 |
-| API con token (comparación `hash_equals`), solo GET, sin caché | IA-9, AC-3 |
-| Token solo en `/etc/ti3062/api.ini` (640) y como Secret de Cloudflare; nunca en el navegador ni en el repo | IA-5 |
-| HTTPS con certificado válido entre Cloudflare y web-13 | SC-8 |
-| Historial de instantáneas en `estado_seguridad` | AU-12 |
-| Enmascaramiento de IP públicas antes de publicar | Minimización de datos (PM-5(1)) |
+| Modelo push: la EC2 solo inicia conexiones salientes HTTPS; no hay puerto ni API expuestos para la integración | SC-7 |
+| Token de ingesta (Bearer, comparación en tiempo constante) guardado como Secret en Cloudflare y en `agente.ini` (600 root) | IA-5, IA-9 |
+| `collector_13` solo INSERT y `api_13` solo SELECT, limitados a una tabla y a un host | AC-6 |
+| Servicio systemd con `NoNewPrivileges`, `ProtectSystem=full`, `ProtectHome=read-only`, `PrivateTmp` | CM-7 |
+| Historial de instantáneas en `estado_seguridad` (1 día) y último estado en D1 | AU-12 |
+| Enmascaramiento de IP públicas al recibir | Minimización de datos |

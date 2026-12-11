@@ -1,0 +1,20 @@
+# /etc/systemd/system/agente-13.service — TI3062-13
+# Agente de estado de seguridad: recolecta cada 10 s y envía (push) solo si cambió o cada 60 s.
+[Unit]
+Description=TI3062-13 agente de estado de seguridad (push cada 10 s)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/sbin/recolectar-13.py --agente
+Restart=always
+RestartSec=10
+# Endurecimiento del servicio: solo lee el sistema
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

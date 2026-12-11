@@ -1,4 +1,6 @@
-# /etc/cron.d/recolectar-13 — estado de seguridad cada hora (TI3062-13)
+# /etc/cron.d/recolectar-13 — TI3062-13 (solo bd-13)
+# El agente (agente-13.service) guarda instantáneas cuando el estado cambia o cada 60 s.
+# Esta tarea conserva solo el último día de historial en ti3062_13.estado_seguridad.
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-17 * * * * root /usr/local/sbin/recolectar-13.py >> /var/log/recolectar-13.log 2>&1
+17 * * * * root [ -S /run/mysqld/mysqld.sock ] && mariadb ti3062_13 -e "DELETE FROM estado_seguridad WHERE recolectado_en < NOW() - INTERVAL 1 DAY"

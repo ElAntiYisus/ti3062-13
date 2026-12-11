@@ -53,17 +53,16 @@ La carpeta [`app-caso/`](app-caso) contiene la aplicación desplegada en la inst
 - `bd_setup.sql`: base `ti3062_13` con las tablas relacionadas `usuarios` y `registros_acceso`, y el usuario `app_13` (solo `SELECT, INSERT`, solo desde la IP de web-13). La contraseña del repositorio es un marcador: la real **no** se publica.
 - `index.php`: formulario que inserta registros y vista que los lista desde la base de datos. Las credenciales se leen desde `/etc/ti3062/app.ini` (fuera del código).
 
-## Sincronización con AWS
+## Estado en vivo desde EC2 (modelo push)
 
-El sistema lee el estado real de web-13 y bd-13 (UFW, grupos, usuarios, sudoers, SSH, MFA, auditd, LUKS y cron):
+El sistema muestra la configuración real de web-13 y bd-13 (UFW, grupos, usuarios, sudoers, SSH, MFA, auditd, LUKS y cron) sin abrir conexiones entrantes en la EC2:
 
-1. `app-caso/recolector/recolectar-13.py` (cron cada hora, en ambas instancias) guarda una instantánea en `ti3062_13.estado_seguridad` (bd-13).
-2. `app-caso/api/estado.php` (web-13) entrega la última instantánea por HTTPS, con token y usuario de BD de solo lectura.
-3. `functions/api/sync.ts` (Cloudflare Pages Function) valida la clave de sincronización y consulta la API sin exponer el token.
-4. El botón **Sincronizar desde AWS** llena los módulos; el PDF los incluye en la sección 5.3.
+1. `app-caso/recolector/recolectar-13.py --agente` (servicio `agente-13`) recolecta cada 10 s. En bd-13 guarda en `ti3062_13.estado_seguridad`; en web-13 agrega ese estado y lo **envía** por HTTPS con token.
+2. `functions/api/estado.ts` (Cloudflare Pages Function) valida el token y guarda el último estado en Cloudflare D1.
+3. La interfaz consulta `/api/estado` cada 10 s y actualiza los módulos y el PDF (sección 5.3) cuando algo cambia.
 
 Instalación paso a paso: [`app-caso/SINCRONIZACION.md`](app-caso/SINCRONIZACION.md).
 
 ## Tecnologías
 
-React + TypeScript + Vite · jsPDF + jspdf-autotable · idb-keyval (IndexedDB) · Cloudflare Pages Functions · PHP + MariaDB · Python 3
+React + TypeScript + Vite · jsPDF + jspdf-autotable · idb-keyval (IndexedDB) · Cloudflare Pages Functions + D1 · MariaDB · Python 3 (systemd)

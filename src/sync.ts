@@ -5,6 +5,8 @@ import { uid } from './store'
 export interface Instantanea {
   instancia: string
   recolectado: string
+  /** Momento en que Cloudflare recibió el envío del agente. */
+  recibido?: string
   ufw: { estado: string; defecto: string; reglas: { n: string; destino: string; accion: string; origen: string; comentario: string }[] }
   grupos: { nombre: string; gid: number; miembros: string[] }[]
   usuarios: { usuario: string; uid: number; primario: string; grupos: string[]; shell: string; metodosSsh: string; llaveSsh: boolean; totp: boolean }[]
@@ -47,21 +49,32 @@ const fechaCL = (iso: string) => {
   return isNaN(d.getTime()) ? iso : d.toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })
 }
 
-export async function pedirSync(clave: string): Promise<RespuestaSync> {
+/** Lee el último estado que el agente de la EC2 envió (push) a Cloudflare D1. */
+export async function pedirEstado(): Promise<RespuestaSync> {
   let r: Response
   try {
-    r = await fetch('/api/sync', { headers: { 'X-Sync-Key': clave } })
+    r = await fetch('/api/estado', { cache: 'no-store' })
   } catch {
     throw new Error('Sin conexión con el sitio.')
   }
   const tipo = r.headers.get('Content-Type') ?? ''
   if (!tipo.includes('application/json'))
-    throw new Error('La función /api/sync no está disponible (solo funciona en el sitio publicado en Cloudflare, no en npm run dev).')
+    throw new Error('La función /api/estado no está disponible (solo funciona en el sitio publicado en Cloudflare, no en npm run dev).')
   const datos = await r.json()
   if (!r.ok) throw new Error(datos.error ?? `Error ${r.status}`)
-  if (!Array.isArray(datos.instancias) || !datos.instancias.length) throw new Error('La API no devolvió instancias. Ejecuta el recolector en web-13 y bd-13.')
   return datos as RespuestaSync
 }
+
+/** Huella del contenido (sin marcas de tiempo) para aplicar solo cuando el servidor cambió. */
+export const huellaEstado = (s: RespuestaSync) =>
+  JSON.stringify(
+    [...s.instancias]
+      .sort((a, b) => a.instancia.localeCompare(b.instancia))
+      .map(({ recolectado: _r, recibido: _x, ...resto }) => resto),
+  )
+
+/** Segundos desde el último envío recibido. */
+export const antiguedad = (iso?: string) => (iso ? Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000)) : Infinity)
 
 /** Enmascara IPv4 públicas (p. ej. la IP del administrador) antes de guardarlas en el JSON público. */
 export const enmascararIp = (texto: string) =>
@@ -204,6 +217,7 @@ export function aplicarSync(p: Proyecto, s: RespuestaSync): { p: Proyecto; resum
         fecha: s.generado,
         origen: s.origen,
         instancias: inst.map((i) => `${i.instancia} (${fechaCL(i.recolectado)})`).join(', '),
+        recibido: inst.map((i) => i.recibido ?? '').sort().pop() ?? '',
         resumen,
       },
     },
